@@ -7,7 +7,7 @@ description: >
   video with controlled replacements. The source video must remain attached.
 metadata:
   author: renoise
-  version: 0.5.1
+  version: 0.6.0
   category: video-production
   tags: [video, remake, replication, replacement, portable, measured]
 ---
@@ -97,6 +97,8 @@ Replace every `{{slot_id}}` with its slot's `@material:{id}` token, attach the s
 - With a shell, put the sound back in the edit: the source's own track cut to the result's length (it is their source), or a music bed from `model-routing`'s music route when the user asked for new music, mixed under the generated speech.
 - Never name the song or quote its lyrics in a prompt.
 - Other models do not check, but a result that imitates the song can still be claimed or muted when it is posted; take the same route unless the user asked for the generated sound.
+
+**A template's own soundtrack.** Otherwise the result keeps the sound the model makes with it. A template Skill that names its film's original track (a material it marks for assembly) follows the rules above with that track as the source's own track: it is never attached to the generation, and with a shell it goes over the finished picture in the edit, cut to the picture's length with a short fade. Set `audioGeneration` false for such a template where the model has the switch; a model without one still makes sound, which the track replaces in the edit. Without a shell, deliver the model's own sound and say the original track could not be added.
 
 Deliver the result with the source and slot mapping, and one line on anything you settled on your own (the song kept out and how the sound was put back, a redo, a part left out). For revisions, keep the approved slot materials and change only the named dimension unless the user replaces an asset.
 
