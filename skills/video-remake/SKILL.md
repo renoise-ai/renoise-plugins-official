@@ -7,7 +7,7 @@ description: >
   video with controlled replacements. The source video must remain attached.
 metadata:
   author: renoise
-  version: 0.5.0
+  version: 0.5.1
   category: video-production
   tags: [video, remake, replication, replacement, portable, measured]
 ---
@@ -120,13 +120,16 @@ images and the `{{slot_id}}` prompt: the source and the user's photos go straigh
   ```text
   Video edit of @material:<source>. Keep this clip exactly as it is: the same shots and cuts, camera moves, framing, setting, other people, props, lighting, on-screen text, pacing and timing.
   @material:<photo 1> @material:<photo 2> show <name>, who replaces <the person as seen in the source, e.g. the woman in the cream puffer jacket>.
-  Replace that person with <name> from @material:<photo 1> in every appearance, including turns, profile views, occlusion and motion blur. <Name>'s face, hair and skin come from the photos; <clothes>. Keep the original performance, expressions, pose, blocking and timing. The original person must not appear in any frame.
+  Replace that person completely with <name> from @material:<photo 1> in every appearance, including turns, profile views, occlusion and motion blur. <Name>'s complete look comes from the photos: face, hair, skin, build, clothes, footwear and worn accessories. Keep only the original performance, expressions, pose, blocking and timing. The original person must never appear in any frame.
   Everything else stays exactly the same.
   ```
 
-  `<clothes>` is "keep the original clothes and accessories" for a face swap, or "dress <name> in the outfit from
-  @material:<photo>" when the user wants their own look. Name only what tells the target apart, never its face. For two
-  people, one replacement sentence each, and add that the two must not merge or swap.
+  The photos own the whole person, clothes included, as in a face swap: the replaced person's own clothes, shoes and
+  hair are theirs, and keeping them keeps that person, whose face then shows through. Never list them among what stays
+  the same, and do not describe the replaced person beyond the few words that pick them out. Keep their outfit only
+  when the user asks for it or the photos show no clothes, and then write it as "<name> wears <the outfit>", after the
+  complete-look sentence. Held props and the setting are not the person's and stay. Do not describe the face in words.
+  For two people, one replacement sentence each, and add that the two must not merge or swap.
 - **Sound.** As in Phase 3: the model's own sound by default, and the released-song rule when the analysis warns of one.
 - **A long or busy source.** Edit the whole source in one task when it fits the edit form. When the result loses the face
   in some shots (the original person shows through, or the face drifts in a fast turn), redo only those shots: with a
