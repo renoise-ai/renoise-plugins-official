@@ -127,8 +127,7 @@ images and the `{{slot_id}}` prompt: the source and the user's photos go straigh
   `<clothes>` is "keep the original clothes and accessories" for a face swap, or "dress <name> in the outfit from
   @material:<photo>" when the user wants their own look. Name only what tells the target apart, never its face. For two
   people, one replacement sentence each, and add that the two must not merge or swap.
-- **Sound.** With a shell, set `audioGeneration` false and put the source's own track back over the result, cut to its
-  length (it is their source). Without one, follow the released-song rule above.
+- **Sound.** As in Phase 3: the model's own sound by default, and the released-song rule when the analysis warns of one.
 - **A long or busy source.** Edit the whole source in one task when it fits the edit form. When the result loses the face
   in some shots (the original person shows through, or the face drifts in a fast turn), redo only those shots: with a
   shell, cut the source at its own cuts into clips the edit form accepts, edit each with the same photos and prompt in
