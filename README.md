@@ -148,6 +148,10 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.35.0
+
+- `model-routing`: putting the user's person into a reference video (a face-swap or person-swap template, or `video-remake`'s person swap) routes to `seedance-2.5-flash` at 720p, over a template's own 480p: at 480p a full-body face is too small to keep the photo's likeness. The full model is for 1080p or more references than Flash takes, and a Seedance 2.5 Unlimited allowance that covers the task is kept.
+
 ### 1.34.1
 
 - `video-remake` person swap: the user's photos own the whole person, clothes, shoes and accessories included. The replaced person's own clothes are no longer kept by default or listed among what stays the same, since keeping them keeps that person and their face shows through. Their outfit is kept only when the user asks for it or the photos show no clothes.

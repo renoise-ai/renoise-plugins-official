@@ -9,7 +9,7 @@ description: >
 user-invocable: false
 metadata:
   author: renoise
-  version: 0.11.0
+  version: 0.12.0
   category: media-generation
   tags: [model-routing, prompting, image, video, audio, portable]
 ---
@@ -166,6 +166,7 @@ Use the most specific row that fits; a general row is the fallback when no speci
 
 | Task | Prefer | Why |
 |---|---|---|
+| Putting the user's person into a reference video in place of someone in it: a face-swap or person-swap template, or `video-remake`'s person swap | `seedance-2.5-flash` at 720p | The likeness needs pixels: at 480p a full-body face is a few dozen pixels, soft and drifting through turns, while 720p keeps the photo's features. Flash takes the same edit, reference-video and image roles for about a quarter more than the full model at 480p and well under it at 720p. This sets the resolution too, over a template's own 480p. Use `seedance-2.5-byteplus` when the user asks for 1080p or the task needs more references than Flash takes, and keep Seedance 2.5 Unlimited when the user's allowance covers the task. |
 | General multimodal video, continuous 16–30 second sequences, rich mixed references, source-video edits, or forward/backward extension | `seedance-2.5-byteplus` | Newest Seedance generation and the long-form, reference-heavy specialist with precise edit/extension workflows. |
 | Budget multimodal video: brief shots up to 30 seconds and 1080p with a few image/video/audio references, text-to-video, or first(/last)-frame generation, when Seedance 2.5's long-form, edit, or extension strengths are not needed | `wan3.0-video` | About a third of Seedance 2.5's per-second price with broad reference support; it cannot edit, extend, or continue a source video, and frame and reference modes do not mix. |
 | Same as Wan 3.0 when turnaround matters more than cost | `wan3.0-video-prime` | Identical capabilities, faster on longer and higher-resolution jobs, and about 1.5× Wan 3.0's per-second price; prefer plain Wan 3.0 otherwise. |
