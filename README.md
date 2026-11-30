@@ -148,6 +148,11 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.34.0
+
+- `video-remake` gets a person-swap route (换脸, "put me in this video"): when only a person in the source changes, the agent edits the source with the model's edit form instead of making a new video from it, attaches the user's own photos, and writes a short edit prompt that keeps everything else and does not re-tell the action or describe the face. Shots that lose the face are redone one cut at a time. Sound follows the existing rule: the model's own sound, and the source's track put back only when a released song has to be kept out. The measured route edits a unit whose only change is such a person instead of opening it on a keyframe.
+- A person's face is no longer redrawn by an image model to clean up a poor photo (1.33.2): every redraw moves it away from the photo. It is only cropped, and the agent asks for a clearer photo when it is too poor to recognize. Products, props and places may still get a clean generated version.
+
 ### 1.33.3
 
 - `model-routing`: MAGI-2 (`magi-2`) gets a video row and a prompting section, used when the user names it (1080p only, native audio always on, references described in words). A model the user names that this guide does not list is checked with `list_models` or `estimate_cost` before the agent says it is unavailable.
