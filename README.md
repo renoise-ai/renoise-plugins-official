@@ -135,7 +135,7 @@ Primary guidance:
 - Wan 3.0 / Wan 3.0 Prime: live Renoise model guidance and per-second credit pricing (2026-10-13). Reference audio as a lip-sync track: https://runware.ai/docs/models/alibaba-wan3-0/guides/video-and-audio-references.md
 - BytePlus Seedance 2.5 and 2.0 prompt guides: https://docs.byteplus.com/en/docs/ModelArk/2607689 and https://docs.byteplus.com/en/docs/ModelArk/2222480
 - MiniMax H3 family: https://www.minimax.io/blog/minimax-h3, https://platform.minimax.io/docs/guides/video-generation, https://huggingface.co/MiniMaxAI/MiniMax-H3/tree/main/docs, and https://blog.fal.ai/introducing-h3-max-by-fal/
-- Topaz Starlight Precise 2.5: https://developer.topazlabs.com/video-models/starlight/starlight-precise-2.5
+- Topaz Starlight Precise 2.6: https://developer.topazlabs.com/video-models/starlight/starlight-precise-2.6
 - FLUX 3 Video / Max: https://docs.bfl.ml/flux_3/flux3_overview and live Renoise model guidance and per-second credit pricing (2026-10-23)
 - OmniHuman 2.0: live Renoise model guidance and the BytePlus OmniHuman 2.0 contract behind it (2026-10-23).
 - Gemini Omni: https://ai.google.dev/gemini-api/docs/omni
@@ -147,6 +147,10 @@ Primary guidance:
 - Independent preference evidence: https://artificialanalysis.ai/image/leaderboard/text-to-image, https://artificialanalysis.ai/image/leaderboard/editing, https://artificialanalysis.ai/video/leaderboard/text-to-video, https://artificialanalysis.ai/video/leaderboard/image-to-video, and https://artificialanalysis.ai/video/leaderboard/video-editing
 
 ## Version & upgrading
+
+### 1.36.1
+
+- `model-routing`: video upscaling routes to Topaz Starlight Precise 2.6 (`upscale-video-topaz-starlight-2.6`), which replaces 2.5: 1–150 second sources priced per source frame, optional `sharpness` 1–5 and `outputFps` 30/60 (interpolates up from a slower source; leave it out to keep the source rate). 2.5 stays callable by name for API clients only.
 
 ### 1.36.0
 
