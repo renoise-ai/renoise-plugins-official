@@ -9,7 +9,7 @@ description: >
 user-invocable: false
 metadata:
   author: renoise
-  version: 0.12.0
+  version: 0.13.0
   category: media-generation
   tags: [model-routing, prompting, image, video, audio, portable]
 ---
@@ -181,7 +181,7 @@ Use the most specific row that fits; a general row is the fallback when no speci
 | xAI one-image animation with native sound | `grok-video-1.5` | Newest Grok video generation; the current Renoise contract requires exactly one input image. |
 | Digital human: a person talking or singing to camera (talking head, presenter monologue, dubbed avatar, lip-synced song), in the model's own voice or to a given voice track | `wan3.0-video`, through the `ai-avatar` skill | Takes of up to 30 seconds joined in order, so any length works; for a given voice, each take carries one piece of the track (at most 15 seconds) as reference audio, is lip-synced to it and plays it as its soundtrack, while hands, products and camera still follow the prompt. `omnihuman-2.0` only when the user names it. |
 | Translate a video's speech into another language: the same picture, music, and effects, with each speaker re-voiced in the target language in a voice like their own | `eleven-dubbing-v1` | Dubs one source video of 1–300 seconds into a same-length mp4, billed per second of the source; it does not re-time lips, so for an on-camera presenter whose mouth must match, generate the translated lines with text-to-speech and lip-sync them take by take with `wan3.0-video` as in the digital-human row. |
-| Upscale an existing video without changing its content | `upscale-video-topaz-starlight-2.5` | Dedicated restoration/upscaling model; use a generation or editing model when objects, motion, timing, or style should change. |
+| Upscale an existing video without changing its content | `upscale-video-topaz-starlight-2.6` | Dedicated restoration/upscaling model (Starlight Precise 2.6, which replaces 2.5): 1080p or 4K from a 1–150 second source, with optional sharpness and frame interpolation to 30 or 60 fps; use a generation or editing model when objects, motion, timing, or style should change. |
 
 ### Tier and version notes
 
@@ -305,6 +305,11 @@ The voice track is the script: write and generate the audio first (usually `gemi
 ### Topaz Starlight — no creative prompt
 
 Upscaling is not regeneration. Supply only the source video and settings required by the live capability; do not add a creative prompt or unrelated media inputs. If the user wants content changed, route to a video editing model instead.
+
+- Pass the source as the one `reference_video` and leave `duration` out: the length and frame rate are read from the video, and the price is per source frame.
+- `sharpness` 1–5 (default 5; lower is softer): leave it out unless the user asks for a softer or crisper look.
+- `outputFps` 30 or 60 interpolates up to that rate when the source is slower; leave it out to keep the source rate. A rate below the source is rejected, and one within about 2 fps of it counts as the same rate (no interpolation).
+- `upscale-video-topaz-starlight-2.5` stays callable by name for API clients only; do not choose it.
 
 ### ElevenLabs Dubbing — only the target language
 
