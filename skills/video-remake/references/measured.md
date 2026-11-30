@@ -150,7 +150,9 @@ text reduces accidental copying but is not a security boundary; normal moderatio
    pose, camera, light, set) as in the source frame, and the overlay text (titles, subtitles, labels) removed, since it is
    set again in code. Register each source frame once, generate every keyframe in one round, save the results
    and list them in `keyframes.json` (`{"7": "kf/kf_7.png", "12.2": "kf/kf_12_2.png"}`). Mark a shot `"keyframe": false` in
-   `review.json` when nothing in it changes. Then `python3 <skill>/scripts/keyframes.py an keyframes.json` draws source |
+   `review.json` when nothing in it changes, and in every shot of a unit whose only change is a person who must look like
+   the user's photos: such a **person-swap unit** is an edit of its source clip (Phase 3), never opened on a keyframe,
+   since an image model's redraw moves the face away from the photos. Then `python3 <skill>/scripts/keyframes.py an keyframes.json` draws source |
    keyframe pairs (`an/remake/keyframes/sheet*.jpg`); show them and let the user approve, replace a slot or redo any
    keyframe. Pictures are cheap and video is not: settle the look here. Do not generate video until every required slot
    and keyframe is approved.
@@ -181,6 +183,9 @@ verdict. Do not store API keys, signed URLs, credential contents or arbitrary ho
    unit's `request_s`, or the nearest supported length at or above it. Ratio: the source's.
 4. Continuity: for a unit that `continues` the previous one, or the next part of a split shot, start from the previous
    result's last frame (`rn frame prev.mp4 --last -o last.png`) when no keyframe is approved for it.
+5. A person-swap unit (Phase 2, step 6) instead follows `SKILL.md` Person Swap: its source clip in the model's edit form,
+   the user's own photos as image references, that section's prompt, and no keyframe, first frame or continuity frame.
+   Its result keeps the clip's length, so it needs no `request_s`.
 
 Submit every unit (and every part of a split unit) in one batch: the approved keyframes already settled the look, and one
 batch waits for its slowest unit once instead of once per unit. Estimate the batch with its full material set and generate it in one `create_tasks` call; record every task ID

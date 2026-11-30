@@ -7,7 +7,7 @@ description: >
   video with controlled replacements. The source video must remain attached.
 metadata:
   author: renoise
-  version: 0.4.1
+  version: 0.5.0
   category: video-production
   tags: [video, remake, replication, replacement, portable, measured]
 ---
@@ -21,6 +21,11 @@ This workflow fills replacement slots, then makes the final generation with the 
 Choose by the source, once the media analysis (Phase 1) has its length, timeline and on-screen text. The route is about
 the task; a shell only makes the measured route possible.
 
+- **Person-swap route** (Person Swap below) when the change is putting the user's person into the source in place of
+  someone in it (换脸, "put me in this video") and the rest of the source stays: its scene, camera, action, other people
+  and text. It edits the source instead of making a new video from it, so the plate stays and the face comes straight
+  from the user's photos. It takes precedence over the two routes below; when the scene, story or other subjects change
+  too, use those.
 - **Single-generation route** (the phases below: one generation with the whole source as reference) when all of these
   hold: the whole source fits one generation of a model that takes it as reference video; it is one continuous scene or
   a few cuts the model makes in one call; no titles, captions, UI or graphics have to be set again; and one or two
@@ -76,7 +81,7 @@ The plan holds the factual analysis (summary, timeline, composition, style, subj
 
 ## Phase 2 — Fill the Slots
 
-Fill each slot, in this order: the user's material that clearly matches it; a library material the user confirms; an image generated from the slot prompt. Never let a filename alone choose a character or product. Ask only when a mapping is truly ambiguous. A user photo that is blurry, dark, compressed, watermarked, a screenshot, or shows the subject small or covered gets copied into the remake with its flaws: keep the photo for who or what it shows, generate a clean slot image from it (crop to the subject, even light, plain background), and say in one sentence why. This is about image quality, not a content pre-screen.
+Fill each slot, in this order: the user's material that clearly matches it; a library material the user confirms; an image generated from the slot prompt. Never let a filename alone choose a character or product. Ask only when a mapping is truly ambiguous. A user photo that is blurry, dark, compressed, watermarked, a screenshot, or shows the subject small or covered gets copied into the remake with its flaws: keep the photo for who or what it shows, and say in one sentence what you do about it. A product, prop or place may get a clean slot image generated from it (crop to the subject, even light, plain background). A person who must look like their photo never does: every redraw by an image model moves the face away from the photo, so crop the photo with code (head and shoulders, at its own resolution) and attach the user's own photos, and when they are too poor to recognize the face, ask for a clearer one. This is about image quality, not a content pre-screen.
 
 Show the plan with the source summary, each slot and where it comes from, the chosen models and the cost of the slot images, then generate the missing slots in one round. Show the slot images: this is the remake's review checkpoint, where the user can replace or regenerate any slot before the video is made.
 
@@ -95,6 +100,42 @@ Replace every `{{slot_id}}` with its slot's `@material:{id}` token, attach the s
 
 Deliver the result with the source and slot mapping, and one line on anything you settled on your own (the song kept out and how the sound was put back, a redo, a part left out). For revisions, keep the approved slot materials and change only the named dimension unless the user replaces an asset.
 
+## Person Swap
+
+The route for replacing someone in the source with the user's person while everything else stays. It skips the slot
+images and the `{{slot_id}}` prompt: the source and the user's photos go straight into one edit.
+
+- **Model and form.** Pick, through `model-routing`, a video model whose live guidance offers editing a source video
+  (today the Seedance 2.5 family), and submit in its edit form, not as a new generation that takes the source as a
+  reference: the output follows the source's length, framing and timing, and only the person is redrawn. A source
+  outside the edit form's length range takes the measured route where you have a shell; otherwise edit the part that
+  fits and say what was left out. When your instructions rule out every model with an edit form for this source, take
+  the single-generation route instead.
+- **Identity.** Attach the user's own photos of that person, the clearest frontal one first, cropped with code when the
+  face is small. Never redraw the person with an image model first: no slot image, no generated first frame, no keyframe
+  for them. Each redraw moves the face further from the photo.
+- **Prompt.** Short and positive, in English. Do not re-tell the source's action shot by shot (that turns the edit into a
+  new video), and do not describe the face in words: the photos are its only authority. Fill this in:
+
+  ```text
+  Video edit of @material:<source>. Keep this clip exactly as it is: the same shots and cuts, camera moves, framing, setting, other people, props, lighting, on-screen text, pacing and timing.
+  @material:<photo 1> @material:<photo 2> show <name>, who replaces <the person as seen in the source, e.g. the woman in the cream puffer jacket>.
+  Replace that person with <name> from @material:<photo 1> in every appearance, including turns, profile views, occlusion and motion blur. <Name>'s face, hair and skin come from the photos; <clothes>. Keep the original performance, expressions, pose, blocking and timing. The original person must not appear in any frame.
+  Everything else stays exactly the same.
+  ```
+
+  `<clothes>` is "keep the original clothes and accessories" for a face swap, or "dress <name> in the outfit from
+  @material:<photo>" when the user wants their own look. Name only what tells the target apart, never its face. For two
+  people, one replacement sentence each, and add that the two must not merge or swap.
+- **Sound.** With a shell, set `audioGeneration` false and put the source's own track back over the result, cut to its
+  length (it is their source). Without one, follow the released-song rule above.
+- **A long or busy source.** Edit the whole source in one task when it fits the edit form. When the result loses the face
+  in some shots (the original person shows through, or the face drifts in a fast turn), redo only those shots: with a
+  shell, cut the source at its own cuts into clips the edit form accepts, edit each with the same photos and prompt in
+  one `create_tasks` call, retime each result to its clip's length and join them in source order.
+- **Check** stills where the face is large, beside the user's photo, and the frames where the person turns, before you
+  deliver. A face that is not theirs is fixed or reported, never delivered as a likeness.
+
 ## Failure Rules
 
 When something fails, work around it yourself and keep going; stop for the user only where the table says so, and then say what you tried. Do not pre-screen the source, replacement materials or prompts. Continue normally unless a tool returns an explicit content-review error.
@@ -108,3 +149,4 @@ When something fails, work around it yourself and keep going; stop for the user 
 | `OUTPUT_AUDIO_SENSITIVE` | The generated soundtrack matched a released recording; it is not about the picture. Redo it yourself right away without the song, as above (muted reference or `audioGeneration` false, sound put back in the edit); do not stop to ask. Mention it when you deliver. |
 | Other `INPUT_*` / `OUTPUT_*` content-review error | Report the actual error and stop; do not retry the paid create or suggest bypasses. |
 | Output copies the source identity | Strengthen the source lock or replace the conflicting source; never claim text guarantees isolation. |
+| A person swap's face does not look like the user | Check the photos first: a small, side-on, filtered or single photo is the usual cause, so ask for clearer ones (several angles). Then redo the edit with them. Do not switch to a new generation or redraw the photo to fix a likeness. |
