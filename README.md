@@ -148,6 +148,10 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.36.0
+
+- `video-remake`'s sound rules now cover a template's own soundtrack, so a template only names its original track instead of saying what each model does with audio. A result keeps the model's own sound by default. A template's original track is never a generation reference; with a shell it replaces the model's sound in the edit, and the model makes picture only where it has an audio switch. Without a shell, the model's own sound is delivered and the user is told the track could not be added.
+
 ### 1.35.0
 
 - `model-routing`: putting the user's person into a reference video (a face-swap or person-swap template, or `video-remake`'s person swap) routes to `seedance-2.5-flash` at 720p, over a template's own 480p: at 480p a full-body face is too small to keep the photo's likeness. The full model is for 1080p or more references than Flash takes, and a Seedance 2.5 Unlimited allowance that covers the task is kept.
