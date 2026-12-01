@@ -150,7 +150,7 @@ Primary guidance:
 
 ### 1.37.0
 
-- `model-routing`: complete sound scenes with spoken lines route to Seed Audio 1.5 (`seed-audio-1.5`): up to 6 minutes per generation, up to 6 voice references, timing control over music, effects, and ambience as well as dialogue, and stronger multilingual speech. It also voices a silent video from a `reference_video`, and with `speech.mode: "dubbing"` returns a translated speech track (use `eleven-dubbing-v1` for a finished dubbed mp4). Every spoken line must be written out word for word; Seed Audio 1.0 stays for scenes without spoken lines and for short scenes where its per-second price is cheaper.
+- `model-routing`: complete sound scenes with spoken lines route to Seed Audio 1.5 (`seed-audio-1.5`): up to 6 minutes per generation, up to 6 voice references, timing control over music, effects, and ambience as well as dialogue, and stronger multilingual speech. It also voices a silent video from a `reference_video`, and with `speech.mode: "dubbing"` returns a translated speech track (use `eleven-dubbing-v1` for a finished dubbed mp4). It replaces Seed Audio 1.0, which is no longer routed. Every spoken line must be written out word for word; sound effects and ambience without speech go to `eleven-sfx-v2`.
 
 ### 1.36.1
 
