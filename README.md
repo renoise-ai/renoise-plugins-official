@@ -140,13 +140,17 @@ Primary guidance:
 - OmniHuman 2.0: live Renoise model guidance and the BytePlus OmniHuman 2.0 contract behind it (2026-10-23).
 - Gemini Omni: https://ai.google.dev/gemini-api/docs/omni
 - Lyria: https://ai.google.dev/gemini-api/docs/music-generation, https://deepmind.google/models/lyria/prompt-guide/, and https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-lyria-3-pro
-- Seed Audio: https://seed.bytedance.com/en/blog/from-speech-to-audio-creation-introducing-the-seed-audio-1-0-audio-creation-model and https://docs.byteplus.com/en/docs/byteplusvoice/seedaudio-01
+- Seed Audio: https://seed.bytedance.com/en/blog/introducing-seed-audio-1-5-audio-creation-for-professional-production, live Renoise model guidance (2026-12-01), https://seed.bytedance.com/en/blog/from-speech-to-audio-creation-introducing-the-seed-audio-1-0-audio-creation-model and https://docs.byteplus.com/en/docs/byteplusvoice/seedaudio-01
 - Suno V6 (generate, cover, extend, accompaniment, replace section): live Renoise model guidance (2026-11-20, replace section 2026-11-23) and https://artificialanalysis.ai/music/arena?tab=leaderboard
 - Mureka Song 9 and ElevenLabs Sound Effects: live Renoise model guidance (2026-10-23), https://platform.mureka.ai/docs/api/operations/post-v1-song-generate.html, and https://elevenlabs.io/docs/capabilities/sound-effects
 - ElevenLabs TTS (voice cloning) and Dubbing: live Renoise model guidance (2026-11-18), https://elevenlabs.io/docs/capabilities/text-to-speech, https://elevenlabs.io/docs/capabilities/voices, and https://elevenlabs.io/docs/capabilities/dubbing
 - Independent preference evidence: https://artificialanalysis.ai/image/leaderboard/text-to-image, https://artificialanalysis.ai/image/leaderboard/editing, https://artificialanalysis.ai/video/leaderboard/text-to-video, https://artificialanalysis.ai/video/leaderboard/image-to-video, and https://artificialanalysis.ai/video/leaderboard/video-editing
 
 ## Version & upgrading
+
+### 1.37.0
+
+- `model-routing`: complete sound scenes with spoken lines route to Seed Audio 1.5 (`seed-audio-1.5`): up to 6 minutes per generation, up to 6 voice references, timing control over music, effects, and ambience as well as dialogue, and stronger multilingual speech. It also voices a silent video from a `reference_video`, and with `speech.mode: "dubbing"` returns a translated speech track (use `eleven-dubbing-v1` for a finished dubbed mp4). Every spoken line must be written out word for word; Seed Audio 1.0 stays for scenes without spoken lines and for short scenes where its per-second price is cheaper.
 
 ### 1.36.1
 

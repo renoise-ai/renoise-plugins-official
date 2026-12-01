@@ -328,10 +328,13 @@ Pass the source video as its one `reference_video` and only the target language 
 | Rewrite one part of a track the user supplies (new words or a new melody between two timestamps) | `suno-v6-replace-section` | Regenerates only `song.startSec`–`song.endSec`; returns just the new section (around the range, usually somewhat longer), not the whole song, two takes per task. Say so before submitting. |
 | Voice-over, narration, a read script, or a two-person dialogue — speech only, from exact lines | `gemini-3.8-flash-tts` | Reads the text exactly in one of 30 preset voices, or as two speakers with a voice each; length and price follow the text. |
 | Acted single-speaker delivery (whispering, laughing, crying, shouting), or exact lines spoken in one person's voice cloned from 1–5 authorized clips | `eleven-tts-v4` | Expressive one-speaker reading steered by inline audio tags; with reference audio it clones the voice for that task only, priced like plain reading. Use Gemini TTS for two speakers in one clip. |
-| A complete sound scene (speech with effects, ambience, or music), a cloned voice inside such a scene, or more than two speakers | `seed-audio-1.0` | Unified speech, dialogue, effects, and ambience generation with voice references; live default audio model. |
+| A complete sound scene with spoken lines (dialogue with effects, ambience, or music), voices cloned from up to 6 clips, more than two speakers, or a long multi-scene piece such as an audio drama or podcast | `seed-audio-1.5` | Seed Audio 1.0's successor: up to 6 minutes per generation (1.0: 2), up to 6 voice references (1.0: 3), stronger multilingual speech, and timing control over music, effects, and ambience as well as dialogue. Every spoken line must be written out word for word; a mood-only or music-only prompt is rejected. Billed per started minute, so a clip of a few seconds costs a full minute. |
+| Sound for a video that has none: dialogue, effects, ambience, and music timed to what happens on screen | `seed-audio-1.5` with the video as `reference_video` | Generates the soundtrack against the picture (reference audio can clone the voices); returns an audio track to lay under the video in the edit. Priced higher per minute than plain generation. |
+| A sound scene with no spoken lines (layered ambience or effects longer than one 30-second effect), or a short speech scene where cost matters | `seed-audio-1.0` | Seed Audio 1.5 rejects prompts without spoken lines; 1.0 is billed per second, so it is much cheaper for clips well under a minute. Up to 2 minutes, 3 voice references. |
+| Only the translated speech track of a video (to mix in the edit), a target language ElevenLabs Dubbing lacks (for example `vi`, `th`, `es-MX`, `pt-PT`), or names and terms that must translate a fixed way | `seed-audio-1.5` with `speech.mode: "dubbing"` | Translates and re-voices the dialogue keeping each speaker's voice, emotion, breaths, and laughter, fitted to the original speaking intervals; `speech.glossaries` pins terms. Returns audio, not a video: use `eleven-dubbing-v1` for a finished dubbed mp4. |
 | One standalone sound effect: foley, impact, whoosh, UI sound, ambience loop, or stinger | `eleven-sfx-v2` | Exact length from 1 to 30 seconds and billed per second; use Seed Audio when the effects belong to a scene with speech. |
 
-Suno V6 makes music of every kind, vocal or instrumental, and covers, extends, or accompanies a track the user supplies; Lyria composes from a guide image; Mureka sings given lyrics when another voice is wanted; Gemini TTS reads exact lines as clean speech; ElevenLabs TTS acts one speaker's lines or speaks them in a cloned voice; Seed Audio handles complete sound scenes, cloned voices within them, and more than two speakers; ElevenLabs SFX makes single effects to length.
+Suno V6 makes music of every kind, vocal or instrumental, and covers, extends, or accompanies a track the user supplies; Lyria composes from a guide image; Mureka sings given lyrics when another voice is wanted; Gemini TTS reads exact lines as clean speech; ElevenLabs TTS acts one speaker's lines or speaks them in a cloned voice; Seed Audio 1.5 handles complete sound scenes with spoken lines, cloned voices within them, more than two speakers, long pieces, soundtracks for a silent video, and translated speech tracks, while 1.0 covers scenes without spoken lines and short scenes on a budget; ElevenLabs SFX makes single effects to length.
 
 ## Lyria 3 Pro — composer brief
 
@@ -426,7 +429,7 @@ reference_audio: 1–5 clean clips of the same person, authorized
 - Clone only the user's own voice or a voice they are authorized to use, never a public figure or another person without consent. Samples that resemble a known voice are refused.
 - One speaker per task; write the lines in the spoken language and split long scripts into several tasks under the live prompt limit.
 
-## Seed Audio 1.0 — sound-scene script
+## Seed Audio 1.5 / 1.0 — sound-scene script
 
 ```text
 Setting/acoustics: ...
@@ -441,7 +444,11 @@ Music cue and ending: ...
 - Label speakers and exact lines; match prompt language to dialogue language.
 - Use clean authorized voice references, or an authorized character image for inferred voice, according to the mutually exclusive live reference modes.
 - Use concrete Foley and ambience; onomatopoeia can clarify transient sounds.
-- Use precise timing for dialogue; describe SFX, ambience, and music timing approximately unless live guidance says otherwise.
+- Seed Audio 1.0: use precise timing for dialogue; describe SFX, ambience, and music timing approximately.
+- Seed Audio 1.5: write every spoken line word for word after its speaker (`A woman says: "Let's go."`); a prompt with no spoken lines is rejected, so send a lines-free scene to 1.0, a single effect to `eleven-sfx-v2`, and music to a music model.
+- Seed Audio 1.5 takes timestamps for music, effects, and ambience as well as dialogue (`0:00–0:08 rain on a tin roof; 0:05 door slams; 0:20 piano enters, fades out by 0:45`). Keep them coarse: ByteDance notes that adherence to complex timestamp instructions and to parts of long, dense prompts can slip, so split a very dense multi-minute script into several tasks.
+- With a `reference_video`, the picture sets the timing: say which on-screen events get which lines, effects, and music, and leave exact timestamps out unless a moment must land precisely.
+- Seed Audio 1.5 dubbing ignores the prompt: set `speech.targetLanguage`, and add `speech.glossaries` for names, brands, and terms.
 
 ## ElevenLabs Sound Effects — one sound, described physically
 
