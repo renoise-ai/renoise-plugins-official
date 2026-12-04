@@ -148,6 +148,10 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.38.0
+
+- `model-routing`: a real person from the user's photo keeps their face and body. A new section, Real People From a Photo, routes re-posing, re-dressing or placing that person in a new scene or template to GPT Image 2.6 (Seedream only when the person stays untouched and only the rest of the photo changes), and asks the agent to reference the photo instead of describing the face, add an identity lock with explicit anti-retouching wording, keep the body as in the photo, lead with an upright head-and-shoulders crop, render small-in-frame people at 2k, skip intermediate person images a workflow does not need, and check the face before delivering. Seedream's routing row no longer covers portraits of real people.
+
 ### 1.37.1
 
 - `model-routing`: ElevenLabs TTS (`eleven-tts-v4`) is no longer routed. Acted single-speaker lines and voices cloned from authorized clips go to Seed Audio 1.5 (`seed-audio-1.5`) as a speech-only scene, with up to 6 voice references; plain reads of exact lines stay on Gemini TTS. The voice-consent rule moves to the Seed Audio section.
