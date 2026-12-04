@@ -295,7 +295,7 @@ Sound: specific dialogue/SFX/ambience; no music if unwanted.
 
 Only when the user asks for OmniHuman by name; digital humans otherwise go to Wan 3.0.
 
-The voice track is the script: write and generate the audio first (usually `gemini-3.8-flash-tts` from the exact lines, `eleven-tts-v4` when the voice must be cloned from an authorized recording, or the user's authorized recording itself), check it is speech or vocals of 4–300 seconds, then pass it with one portrait.
+The voice track is the script: write and generate the audio first (usually `gemini-3.8-flash-tts` from the exact lines, `seed-audio-1.5` when the voice must be cloned from an authorized recording or the delivery acted, or the user's authorized recording itself), check it is speech or vocals of 4–300 seconds, then pass it with one portrait.
 
 - Use a single, front-facing or three-quarter portrait with the face and mouth unobstructed; the framing of the image is the framing of the video.
 - The prompt is optional; when used, describe expression, gestures, and subtle camera behavior, never new dialogue.
@@ -327,13 +327,13 @@ Pass the source video as its one `reference_video` and only the target language 
 | Add a backing arrangement to a vocal or instrument recording the user supplies (an a cappella take, a solo guitar) | `suno-v6-accompaniment` | Keeps the recording and builds the band around it; two takes per task. |
 | Rewrite one part of a track the user supplies (new words or a new melody between two timestamps) | `suno-v6-replace-section` | Regenerates only `song.startSec`–`song.endSec`; returns just the new section (around the range, usually somewhat longer), not the whole song, two takes per task. Say so before submitting. |
 | Voice-over, narration, a read script, or a two-person dialogue — speech only, from exact lines | `gemini-3.8-flash-tts` | Reads the text exactly in one of 30 preset voices, or as two speakers with a voice each; length and price follow the text. |
-| Acted single-speaker delivery (whispering, laughing, crying, shouting), or exact lines spoken in one person's voice cloned from 1–5 authorized clips | `eleven-tts-v4` | Expressive one-speaker reading steered by inline audio tags; with reference audio it clones the voice for that task only, priced like plain reading. Use Gemini TTS for two speakers in one clip. |
+| Acted delivery (whispering, laughing, crying, shouting), or exact lines spoken in a voice cloned from 1–6 authorized clips — speech only | `seed-audio-1.5` | A speech-only scene: give each speaker's voice, emotion, and pace with the exact lines, and leave effects and music out. Billed per started minute, so put several short lines in one task; use Gemini TTS when a preset voice read plainly is enough. |
 | A complete sound scene with spoken lines (dialogue with effects, ambience, or music), voices cloned from up to 6 clips, more than two speakers, or a long multi-scene piece such as an audio drama or podcast | `seed-audio-1.5` | Up to 6 minutes per generation, up to 6 voice references, strong multilingual speech, and timing control over music, effects, and ambience as well as dialogue; live default audio model. Every spoken line must be written out word for word; a mood-only or music-only prompt is rejected. Billed per started minute, so a clip of a few seconds costs a full minute. |
 | Sound for a video that has none: dialogue, effects, ambience, and music timed to what happens on screen | `seed-audio-1.5` with the video as `reference_video` | Generates the soundtrack against the picture (reference audio can clone the voices); returns an audio track to lay under the video in the edit. Priced higher per minute than plain generation. |
 | Only the translated speech track of a video (to mix in the edit), a target language ElevenLabs Dubbing lacks (for example `vi`, `th`, `es-MX`, `pt-PT`), or names and terms that must translate a fixed way | `seed-audio-1.5` with `speech.mode: "dubbing"` | Translates and re-voices the dialogue keeping each speaker's voice, emotion, breaths, and laughter, fitted to the original speaking intervals; `speech.glossaries` pins terms. Returns audio, not a video: use `eleven-dubbing-v1` for a finished dubbed mp4. |
 | Sound effects or ambience with no spoken lines: foley, impact, whoosh, UI sound, ambience loop, stinger, or a longer bed | `eleven-sfx-v2` | Exact length from 1 to 30 seconds and billed per second; build a longer or layered bed from several effects in the edit. Seed Audio rejects prompts without spoken lines, so use it only when the effects belong to a scene with speech. |
 
-Suno V6 makes music of every kind, vocal or instrumental, and covers, extends, or accompanies a track the user supplies; Lyria composes from a guide image; Mureka sings given lyrics when another voice is wanted; Gemini TTS reads exact lines as clean speech; ElevenLabs TTS acts one speaker's lines or speaks them in a cloned voice; Seed Audio 1.5 handles complete sound scenes with spoken lines, cloned voices within them, more than two speakers, long pieces, soundtracks for a silent video, and translated speech tracks; ElevenLabs SFX makes single effects to length.
+Suno V6 makes music of every kind, vocal or instrumental, and covers, extends, or accompanies a track the user supplies; Lyria composes from a guide image; Mureka sings given lyrics when another voice is wanted; Gemini TTS reads exact lines as clean speech; Seed Audio 1.5 handles acted or cloned-voice speech, complete sound scenes with spoken lines, more than two speakers, long pieces, soundtracks for a silent video, and translated speech tracks; ElevenLabs SFX makes single effects to length.
 
 ## Lyria 3 Pro — composer brief
 
@@ -413,21 +413,6 @@ speakers: [{name: Joe, voice: Puck}, {name: Jane, voice: Kore}]
 - It speaks only: no music, effects, or ambience. Layer those in the edit, or use Seed Audio for a mixed scene.
 - Write the lines in the spoken language; keep one task under the live prompt limit and split long scripts into several tasks.
 
-## ElevenLabs TTS — acted lines, or a cloned voice
-
-```text
-prompt: [whispers] Don't turn around. [pause] It's right behind you.
-voice: Sawyer
-
-prompt: Thanks for joining us. Today we try something new.
-reference_audio: 1–5 clean clips of the same person, authorized
-```
-
-- Steer delivery with English audio tags in square brackets placed before the words they affect, such as `[whispers]`, `[laughs]`, `[sighs]`, `[excited]`, `[sad]`, `[shouting]`; any other direction or note in the prompt is read aloud.
-- Preset voice: pick one from the live voices that fits the character. Cloned voice: pass 1–5 clips of one person speaking clearly, with no music or other voices and about 1–2 minutes in total, and leave `voice` out; both together are refused.
-- Clone only the user's own voice or a voice they are authorized to use, never a public figure or another person without consent. Samples that resemble a known voice are refused.
-- One speaker per task; write the lines in the spoken language and split long scripts into several tasks under the live prompt limit.
-
 ## Seed Audio 1.5 — sound-scene script
 
 ```text
@@ -442,6 +427,9 @@ Music cue and ending: ...
 - For full-scene work, direct it as a scene; for speech-only work, specify voice identity, performance, pacing, and acoustics.
 - Label speakers and exact lines; match prompt language to dialogue language.
 - Use clean authorized voice references, or an authorized character image for inferred voice, according to the mutually exclusive live reference modes.
+- Clone only the user's own voice or a voice they are authorized to use, never a public figure or another person without consent. Each clip should be one person speaking clearly, with no music or other voices.
+- Acted speech: put the delivery in the speaker's description (`Speaker A (young woman, whispering, frightened, slow)`), never inside the quoted line, and write no effects or music when only the voice is wanted.
+- ElevenLabs TTS is no longer routed: acted single-speaker lines and cloned voices come here.
 - Use concrete Foley and ambience; onomatopoeia can clarify transient sounds.
 - Write every spoken line word for word after its speaker (`A woman says: "Let's go."`); a prompt with no spoken lines is rejected, so send effects and ambience without speech to `eleven-sfx-v2` and music to a music model.
 - Timestamps work for music, effects, and ambience as well as dialogue (`0:00–0:08 rain on a tin roof; 0:05 door slams; 0:20 piano enters, fades out by 0:45`). Keep them coarse: ByteDance notes that adherence to complex timestamp instructions and to parts of long, dense prompts can slip, so split a very dense multi-minute script into several tasks.

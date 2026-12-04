@@ -143,10 +143,14 @@ Primary guidance:
 - Seed Audio: https://seed.bytedance.com/en/blog/introducing-seed-audio-1-5-audio-creation-for-professional-production, live Renoise model guidance (2026-12-01), https://seed.bytedance.com/en/blog/from-speech-to-audio-creation-introducing-the-seed-audio-1-0-audio-creation-model and https://docs.byteplus.com/en/docs/byteplusvoice/seedaudio-01
 - Suno V6 (generate, cover, extend, accompaniment, replace section): live Renoise model guidance (2026-11-20, replace section 2026-11-23) and https://artificialanalysis.ai/music/arena?tab=leaderboard
 - Mureka Song 9 and ElevenLabs Sound Effects: live Renoise model guidance (2026-10-23), https://platform.mureka.ai/docs/api/operations/post-v1-song-generate.html, and https://elevenlabs.io/docs/capabilities/sound-effects
-- ElevenLabs TTS (voice cloning) and Dubbing: live Renoise model guidance (2026-11-18), https://elevenlabs.io/docs/capabilities/text-to-speech, https://elevenlabs.io/docs/capabilities/voices, and https://elevenlabs.io/docs/capabilities/dubbing
+- ElevenLabs Dubbing: live Renoise model guidance (2026-11-18) and https://elevenlabs.io/docs/capabilities/dubbing
 - Independent preference evidence: https://artificialanalysis.ai/image/leaderboard/text-to-image, https://artificialanalysis.ai/image/leaderboard/editing, https://artificialanalysis.ai/video/leaderboard/text-to-video, https://artificialanalysis.ai/video/leaderboard/image-to-video, and https://artificialanalysis.ai/video/leaderboard/video-editing
 
 ## Version & upgrading
+
+### 1.37.1
+
+- `model-routing`: ElevenLabs TTS (`eleven-tts-v4`) is no longer routed. Acted single-speaker lines and voices cloned from authorized clips go to Seed Audio 1.5 (`seed-audio-1.5`) as a speech-only scene, with up to 6 voice references; plain reads of exact lines stay on Gemini TTS. The voice-consent rule moves to the Seed Audio section.
 
 ### 1.37.0
 
