@@ -182,8 +182,8 @@ test('annotation-board paid generation requires post-preview approval bound to t
 test('model routing keeps only useful specialists without replacing capabilities', () => {
   const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
   for (const model of [
-    'seedance-2.5-byteplus',
-    'nano-banana-2.1', 'wan3.0-video', 'wan3.0-video-prime',
+    'seedance-2.5-byteplus', 'seedance-2.5-flash', 'magi-2', 'happywan',
+    'nano-banana-2.1', 'wan3.0-video',
     'mj-v8.2', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'seedream-5-5',
     'lyria-pro', 'seed-audio-1.5', 'grok-image', 'grok-image-quality',
     'grok-video-1.5', 'gemini-omni-flash', 'hailuo-h3', 'hailuo-h3-max', 'h3-max-turbo',
@@ -192,7 +192,7 @@ test('model routing keeps only useful specialists without replacing capabilities
     'suno-v6', 'suno-v6-cover', 'suno-v6-extend', 'suno-v6-accompaniment', 'suno-v6-replace-section',
   ]) assert.ok(routing.includes(`\`${model}\``), `${model} routing missing`);
   for (const obsolete of [
-    'seed-audio-1.0', 'eleven-tts-v4',
+    'seed-audio-1.0', 'eleven-tts-v4', 'wan3.0-video-prime', 'happywan-prime',
     'seedance-2.0-byteplus', 'seedance-2.0-fast-byteplus', 'seedance-2.0-mini-byteplus',
     'gpt-image-2', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'grok-video', 'midjourney-v7', 'mj-v8.1', 'happyhorse-1.0', 'kling-3.0-omni', 'lyria-clip',
     'nano-banana-2', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
@@ -202,8 +202,13 @@ test('model routing keeps only useful specialists without replacing capabilities
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
   assert.match(routing, /does not re-time lips[\s\S]*`wan3\.0-video`/);
-  // Digital humans go to Wan 3.0; OmniHuman only when the user names it
+  // Digital humans go to Wan 3.0; OmniHuman only when the user names it; Wan 3.0 is no longer the general budget default
   assert.match(routing, /Digital human:[^\n]*`wan3\.0-video`, through the `ai-avatar` skill/);
+  assert.match(routing, /Outside digital humans, use `wan3\.0-video`[^\n]*only when the user asks for Wan by name/);
+  assert.match(routing, /Budget 1080p video[^\n]*`magi-2`/);
+  assert.match(routing, /Single shots of 31–45 seconds[^\n]*`happywan`/);
+  assert.match(routing, /about 10 minutes before starting/);
+  assert.match(routing, /never pick HappyWan Prime unless the user names it/i);
   assert.match(routing, /Only when the user asks for OmniHuman by name/);
   // Suno returns two takes per task; source tracks must be the user's own
   assert.match(routing, /two different songs \(output 0 and output 1\)/);

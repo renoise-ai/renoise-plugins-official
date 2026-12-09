@@ -178,24 +178,32 @@ Use a concise visual description, not a requirements document:
 
 Use the most specific row that fits; a general row is the fallback when no specialist row does.
 
+### Primary Routing
+
 | Task | Prefer | Why |
 |---|---|---|
 | Putting the user's person into a reference video in place of someone in it: a face-swap or person-swap template, or `video-remake`'s person swap | `seedance-2.5-flash` at 720p | The likeness needs pixels: at 480p a full-body face is a few dozen pixels, soft and drifting through turns, while 720p keeps the photo's features. Flash takes the same edit, reference-video and image roles for about a quarter more than the full model at 480p and well under it at 720p. This sets the resolution too, over a template's own 480p. Use `seedance-2.5-byteplus` when the user asks for 1080p or the task needs more references than Flash takes, and keep Seedance 2.5 Unlimited when the user's allowance covers the task. |
-| General multimodal video, continuous 16–30 second sequences, rich mixed references, source-video edits, or forward/backward extension | `seedance-2.5-byteplus` | Newest Seedance generation and the long-form, reference-heavy specialist with precise edit/extension workflows. |
-| Budget multimodal video: brief shots up to 30 seconds and 1080p with a few image/video/audio references, text-to-video, or first(/last)-frame generation, when Seedance 2.5's long-form, edit, or extension strengths are not needed | `wan3.0-video` | About a third of Seedance 2.5's per-second price with broad reference support; it cannot edit, extend, or continue a source video, and frame and reference modes do not mix. |
-| Same as Wan 3.0 when turnaround matters more than cost | `wan3.0-video-prime` | Identical capabilities, faster on longer and higher-resolution jobs, and about 1.5× Wan 3.0's per-second price; prefer plain Wan 3.0 otherwise. |
-| Short 720p generation, text rendering, or source-video edit within its narrow live contract | `gemini-omni-flash` | Strong short-form instruction following, multi-shot generation, and conversational editing. |
+| Source-video edits, forward/backward extension, 4K delivery, lip-sync dialogue, product templates, quiet ambient scenes, heavy mixed references, or general fallback | `seedance-2.5-byteplus` (`seedance-2.5-flash` for faster, cheaper 480p–720p) | Highest reference limits and highest usable-shot rate; handles edits, extensions, lip-sync, product consistency, and quiet ambience cleanly. Use `seedance-2.5-flash` when 1080p/4K and large reference counts are not needed—including budget/fast 480p–720p shots that need first/last frames or silent output (`audioGeneration: false`), which MAGI-2 cannot do. |
+| Budget 1080p video, text-to-video, beat-synced multi-shot cuts, or rhythm-driven remix templates (no first/last frames, lip-sync, strict cross-cut person/product continuity, silent output, or source-video edit) | `magi-2` | 1080p at about a sixth of Seedance 2.5's per-second price (~3 min median) and hits every beat of long text or multi-shot prompts reliably. 4–30 seconds, native audio always on (do not pass `audioGeneration`), up to 10 reference images, 5 reference videos and 5 reference audio clips (reference audio needs an image or video beside it); no first/last frames. Route person swaps, edits, product templates, lip-sync, silent clips, or endpoint-frame work to Seedance 2.5 / Flash or HappyWan instead. |
+| Single shots of 31–45 seconds, fine hand/object physics (melting, opening, pouring), big expressive acting, reference-video style transfer, or quality-first reference-image person/product shots and first/last frames | `happywan` | Strong on reference-driven faces, hands, object physics, big expressions, style transfer, endpoint frames, and 2–45s single takes (up to 70 materials). Always tell the user it takes about 10 minutes before starting. Do not use for quiet scenes (tends to add background music), long text-only shots (can drift), lip-sync, or video editing/extension, and never pick HappyWan Prime unless the user names it; for speed-sensitive 480p/720p reference or endpoint-frame work, use `seedance-2.5-flash` instead. |
+| Digital human: a person talking or singing to camera (talking head, presenter monologue, dubbed avatar, lip-synced song), in the model's own voice or to a given voice track | `wan3.0-video`, through the `ai-avatar` skill | Takes of up to 30 seconds joined in order, so any length works; for a given voice, each take carries one piece of the track (at most 15 seconds) as reference audio, is lip-synced to it and plays it as its soundtrack, while hands, products and camera still follow the prompt. Outside digital humans, use `wan3.0-video` (or Wan 3.0 Prime) only when the user asks for Wan by name—never as a general budget default. `omnihuman-2.0` only when the user names it. |
+| Translate a video's speech into another language: the same picture, music, and effects, with each speaker re-voiced in the target language in a voice like their own | `eleven-dubbing-v1` | Dubs one source video of 1–300 seconds into a same-length mp4, billed per second of the source; it does not re-time lips, so for an on-camera presenter whose mouth must match, generate the translated lines with text-to-speech and lip-sync them take by take with `wan3.0-video` as in the digital-human row. |
+| Upscale an existing video without changing its content | `upscale-video-topaz-starlight-2.6` | Dedicated restoration/upscaling model (Starlight Precise 2.6, which replaces 2.5): 1080p or 4K from a 1–150 second source, with optional sharpness and frame interpolation to 30 or 60 fps; use a generation or editing model when objects, motion, timing, or style should change. |
+
+### Other Specialists & Named Families
+
+Use these only when their specific capability is needed or the user names the family—do not route general work here over the primary models above.
+
+| Task | Prefer | Why |
+|---|---|---|
+| Short 720p generation, text rendering, or 3s source-video edit within its narrow live contract | `gemini-omni-flash` | Strong short-form instruction following, multi-shot generation, and conversational editing. |
 | H3-family 2K delivery, high-fidelity endpoint control, or focused multimodal references | `hailuo-h3` | Full-quality tier with image/video/audio references; choose it when Max's live contract cannot meet the task. |
 | Fast H3-family text-to-video, first/last-frame, or reference-to-video with image/video/audio sources | `hailuo-h3-max` | Faster multimodal tier when its live quality and resolution fit; suitable for source-video variants without discarding the source. |
 | Fastest, lowest-cost H3-family text-to-video or first/last-frame generation without generic references | `h3-max-turbo` | Turbo supports text and endpoint frames, not reference image/video/audio inputs; use H3 Max or H3 for references. |
 | A single shot delivered at 2K or 4K from text or first(/last) frames, with native sound and no other references | `flux-3-video` | The cheapest 2K/4K single shot (upscaled from the same generation), 5–20 seconds, and cheaper per second than Seedance 2.5 at 1080p; it takes no reference images, video, or audio. |
 | Kling-family work, 3–30 second shots at up to 4K with up to 10 reference images and 5 reference videos | `kling-4.0-omni` for any reference; `kling-4.0` for text-to-video or first(/last) frames only | The current Kling generation, at about Seedance 2.5's per-second price; native audio is always on, and frames and references do not mix. |
 | Image-driven video at 2K/4K, or 1–15 reference images with optional reference audio | `vidu-q4` | Needs a first frame or reference images (no text-to-video), up to 16 seconds; slow, especially at 2K/4K. |
-| MAGI-2, when the user names it | `magi-2` | 1080p only, 4–30 seconds, native audio always on; text, or up to 10 reference images, 5 reference videos and 5 reference audio clips in any mix (reference audio needs an image or video beside it); no first/last frames. With no lower resolution it costs more than models run at their lowest tier, and it is slow (queued minutes), so do not pick it unprompted. |
 | xAI one-image animation with native sound | `grok-video-1.5` | Newest Grok video generation; the current Renoise contract requires exactly one input image. |
-| Digital human: a person talking or singing to camera (talking head, presenter monologue, dubbed avatar, lip-synced song), in the model's own voice or to a given voice track | `wan3.0-video`, through the `ai-avatar` skill | Takes of up to 30 seconds joined in order, so any length works; for a given voice, each take carries one piece of the track (at most 15 seconds) as reference audio, is lip-synced to it and plays it as its soundtrack, while hands, products and camera still follow the prompt. `omnihuman-2.0` only when the user names it. |
-| Translate a video's speech into another language: the same picture, music, and effects, with each speaker re-voiced in the target language in a voice like their own | `eleven-dubbing-v1` | Dubs one source video of 1–300 seconds into a same-length mp4, billed per second of the source; it does not re-time lips, so for an on-camera presenter whose mouth must match, generate the translated lines with text-to-speech and lip-sync them take by take with `wan3.0-video` as in the digital-human row. |
-| Upscale an existing video without changing its content | `upscale-video-topaz-starlight-2.6` | Dedicated restoration/upscaling model (Starlight Precise 2.6, which replaces 2.5): 1080p or 4K from a 1–150 second source, with optional sharpness and frame interpolation to 30 or 60 fps; use a generation or editing model when objects, motion, timing, or style should change. |
 
 ### Tier and version notes
 
@@ -230,7 +238,18 @@ Constraints: no subtitles/logo/watermark unless requested.
 - For a source-video edit, name the source, the intended change, its time range when relevant, and what remains unchanged.
 - For extension, state forward or backward direction and describe the visual, motion, and audio continuity across the source boundary.
 
-### Wan 3.0 — single-shot brief
+### HappyWan — concrete blocking with clean references
+
+Tell the user before starting that it takes about 10 minutes. Never pick HappyWan Prime unless the user names it.
+
+- Keep references clean and consistent: no watermarks or text overlays, same outfit and props across images, and drop conflicting references rather than adding more. When action spans several places, include references that establish each place and how they connect.
+- Write `@material:<ID>` mentions (rewritten into numbered image/video/audio labels). Choose frame mode (first frame, first + last, or last alone; omit ratio) or reference mode (up to 50 images, 10 videos, 10 audio clips), never both.
+- Write blocking and physical actions as concrete time-coded beats, state where every handled prop ends up (unassigned props tend to vanish), and keep complex multi-item handoffs simple.
+- Avoid quiet scenes (tends to add background music), long text-only shots (can drift), lip-sync, and video editing/extension (use Seedance 2.5 for those).
+
+### Wan 3.0 — digital human or by name only
+
+Use only for digital-human lip-sync (`ai-avatar`) or when the user asks for Wan by name; do not choose Wan 3.0 or Wan 3.0 Prime unprompted.
 
 ```text
 [subject and action], [setting], [one camera move], [lighting/style].
@@ -277,7 +296,7 @@ Non-diegetic music: instrumentation, tempo, dynamics — or none.
 
 Specify camera **type + amplitude + speed** only when they matter. Keep dialogue exact, label speakers consistently, and separate in-scene sound from background score.
 
-### MAGI-2 — describe each reference in words
+### MAGI-2 — beat-synced timeline, describe each reference in words
 
 ```text
 [subject and action], [setting], [camera], [lighting/style].
@@ -285,9 +304,10 @@ References: the woman in @material:<ID>, the dance in @material:<ID>, the beat o
 Sound: dialogue, effects, ambience, or music it should make.
 ```
 
+- Strong on explicit shot-by-shot or beat-synced text scripts; avoid it for lip-sync, strict cross-cut person/product consistency, silent clips, or source-video edits.
 - The system strips the `@` from each material mention and keeps only the name, so say in words what each material is and what it is for; never write `Image1` or `Video1` yourself.
 - Leave `audioGeneration` out: sound is always generated, so describe the sound you want in the prompt.
-- No first or last frame: to start from a still, pass it as a reference image and say it is the opening shot.
+- No first or last frame: to start from a still, pass it as a reference image and say it is the opening shot (or use Seedance 2.5 / Flash or HappyWan when exact endpoint frames matter).
 - Reference videos and audio clips are 2–30 seconds each and at most 30 seconds together; trim longer sources with code first.
 - The prompt may be empty when references carry the brief, and can be up to 15,000 characters.
 
