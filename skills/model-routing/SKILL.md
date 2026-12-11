@@ -9,7 +9,7 @@ description: >
 user-invocable: false
 metadata:
   author: renoise
-  version: 0.13.0
+  version: 0.14.0
   category: media-generation
   tags: [model-routing, prompting, image, video, audio, portable]
 ---
@@ -43,7 +43,7 @@ Live availability alone is not a routing recommendation. Omit older generations,
 
 Whenever a task puts a real person from the user's photo into an image or video (a face or person swap, a template with the user's photo, a portrait edit), the face must read as that person, not a prettier stranger. Every image and video model drifts toward a slimmer, younger, retouched face unless told not to, and a written description of the face pulls it further toward a generic one. A template's own stricter rules still apply.
 
-- Route by what happens to the person. When the person is re-posed, re-dressed, re-lit or placed in a new scene or template, use `gpt-image-2.6-sunburst`: it follows the identity lock, while Seedream keeps drifting to a slimmer, younger face whatever the prompt says. Use `seedream-5-5` only when the person must stay untouched and only the rest of the photo changes (a new background, an object, a colour).
+- Route by what happens to the person. When the person is re-posed, re-dressed, re-lit, swapped into another person's place or placed in a new scene or template, use `nano-banana-3`, at 2k when the person is small in the frame; give it at most 4 references of the person, the head-and-shoulders crop first. Seedream keeps drifting to a slimmer, younger face whatever the prompt says. Use `seedream-5-5` only when the person must stay untouched and only the rest of the photo changes (a new background, an object, a colour).
 - Reference the person, never describe them. Name the photo as the identity reference (`the person in @material:<ID>`) and do not write their face shape, eyes, nose, skin, age or ethnicity in words. Describe only what the user asked to change: clothes, hairstyle, pose, scene.
 - Add an identity lock to the prompt, in English, close to this: `IDENTITY LOCK: reproduce this exact person with a photographic identity match: the same bone structure, face shape and width, cheeks, eye shape and eyelids, brows, nose, lips, jawline, skin tone and skin texture. Copy the face from the reference; do not reinterpret or idealize it. Do NOT beautify, do NOT slim the face, do NOT make them look younger, do NOT average them with other faces. No beauty filter, no digital smoothing, no airbrushing, no plastic or waxy skin.` A soft line such as "keep the identity" is not enough.
 - Never ask for `flawless`, `glowing` or `radiant` skin, `beautiful`, `perfect features` or other beauty words for a real person.
@@ -73,11 +73,11 @@ Use the most specific row that fits; a general row is the fallback when no speci
 
 | Task | Prefer | Why |
 |---|---|---|
-| Exact text, UI, diagrams, ads, packaging, compositing, identity-sensitive image-to-image work, or peak final quality | `gpt-image-2.6-sunburst` | The default GPT Image model: route any GPT Image request that names no version here; use `gpt-image-2.6-flare` when explicitly requested. Image references guide transformations, but neither variant exposes mask inpainting. |
+| Exact text, UI, diagrams, ads, packaging, compositing, or peak final quality; a real person from the user's photo follows Real People From a Photo | `gpt-image-2.6-sunburst` | The default GPT Image model: route any GPT Image request that names no version here; use `gpt-image-2.6-flare` when explicitly requested. Image references guide transformations, but neither variant exposes mask inpainting. |
 | Animated GIF (loops, stickers, reaction images, simple motion) | `gpt-image-2.6-sunburst` with `outputFormat: "gif"` | The only live model that outputs a GIF. Pick a frame size (`gifSize`), a frame count within that size's range (`frameCount`) and a frame duration (`frameDurationMs`) from the live contract; a GIF takes no resolution or ratio and can take up to 16 reference images, but no mask. |
 | General photorealistic or commercial image (product, portrait of an invented person, lifestyle), a series of local edits on one image, or a transparent-background asset; a real person from the user's photo follows Real People From a Photo | `seedream-5-5`, the live image default | Realistic lighting, materials and skin, unedited areas held steady across many rounds of local edits, accurate small and dense text, and alpha output, at about half the per-image cost of GPT Image and Nano Banana. Mid-pack on blind text-to-image preference: when peak quality matters more than cost, use `gpt-image-2.6-sunburst`; check hands, anatomy, and small objects such as eyeglasses. |
 | Fast, inexpensive drafts and simple variants | `grok-image` | Lowest-cost live image tier for quick iteration; move the chosen direction to a specialist for the final. |
-| Extreme aspect ratios (1:4 to 8:1), Google-family work, several references, multilingual localization, or conversational iteration | `nano-banana-2.1` | The current Google-family model, balancing quality, latency, text, reference reasoning, and broad formats. |
+| Extreme aspect ratios (1:4 to 8:1), Google-family work, several references, multilingual localization, or conversational iteration | `nano-banana-3` | The current Google-family model, balancing quality, latency, text, reference reasoning, and broad formats. |
 | Aesthetic exploration, stylized art direction, editorial mood, or concept art | `mj-v8.2` | Current Midjourney generation and strong aesthetic prior. |
 | New content in the exact visual style of a supplied image (brushwork, palette, texture, rendering), kept the same across many images | `mj-v8.2` with that image as a `style_reference` plus a written style paragraph | Midjourney's style reference copies a look more faithfully than other models; a reference alone drifts toward generic realism, so the written paragraph pins it down. |
 | xAI image request | `grok-image` for lower-cost iteration; `grok-image-quality` when higher quality justifies the added cost | Both support direct natural-language generation and editing through the live Renoise contract. |
@@ -107,7 +107,7 @@ AVOID: ...
 - Identify every reference by its job: source, identity, product, layout, or style.
 - Prefer one-change iterations over rewriting the whole brief; do not promise mask inpainting.
 
-### Nano Banana 2.1 — conversational creative direction
+### Nano Banana 3 — conversational creative direction
 
 ```text
 [Subject] + [action] + [location] + [composition] + [style]
