@@ -183,7 +183,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
   for (const model of [
     'seedance-2.5-byteplus', 'seedance-2.5-flash', 'magi-2', 'happywan',
-    'nano-banana-2.1', 'wan3.0-video',
+    'nano-banana-3', 'wan3.0-video',
     'mj-v8.2', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'seedream-5-5',
     'lyria-pro', 'seed-audio-1.5', 'grok-image', 'grok-image-quality',
     'grok-video-1.5', 'gemini-omni-flash', 'hailuo-h3', 'hailuo-h3-max', 'h3-max-turbo',
@@ -195,7 +195,7 @@ test('model routing keeps only useful specialists without replacing capabilities
     'seed-audio-1.0', 'eleven-tts-v4', 'wan3.0-video-prime', 'happywan-prime',
     'seedance-2.0-byteplus', 'seedance-2.0-fast-byteplus', 'seedance-2.0-mini-byteplus',
     'gpt-image-2', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'grok-video', 'midjourney-v7', 'mj-v8.1', 'happyhorse-1.0', 'kling-3.0-omni', 'lyria-clip',
-    'nano-banana-2', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
+    'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
   ]) assert.ok(!routing.includes(`\`${obsolete}\``), `${obsolete} should not be routed`);
   assert.match(routing, /Route only to the newest live generation/);
   assert.match(routing, /OmniHuman 2\.0 — the audio drives the performance/);
@@ -209,6 +209,8 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /Single shots of 31–45 seconds[^\n]*`happywan`/);
   assert.match(routing, /about 10 minutes before starting/);
   assert.match(routing, /never pick HappyWan Prime unless the user names it/i);
+  // A real person re-posed, re-dressed or swapped into a template goes to Nano Banana 3
+  assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
   assert.match(routing, /Only when the user asks for OmniHuman by name/);
   // Suno returns two takes per task; source tracks must be the user's own
   assert.match(routing, /two different songs \(output 0 and output 1\)/);
