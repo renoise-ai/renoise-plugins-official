@@ -16,16 +16,17 @@ skill measures the source first, then makes each shot the way it is best made ag
 
 Each generated shot opens on a **keyframe**: the source frame with the user's elements swapped in by an image model,
 approved before any video is generated. The units are generated in one batch, each checked against its own source clip,
-and the ones that fail are regenerated together. Text laid over the picture (titles, subtitles, labels) is set in code over text-free footage. The
-pieces go back on the source's timeline as an rn edit (`edit.json`), rendered, checked and compared with the source by
-`rn` before delivery.
+and the ones that fail are regenerated together. Text laid over the picture (titles, subtitles, labels) is set again as
+text over text-free footage. The pieces go back on the source's timeline as an MMK project (`remake.mmkproj`, what
+the Renoise app plays and changes), checked and compared with the source by `rn` before delivery. Where `edit_video` is among
+your tools, the cut reaches the user as an edit project through it (Phase 4).
 
 Spending follows the Renoise tools' approval rule; this skill owns the measurements, routes, slot matching, creative decisions and resumable plan state.
 
 ## Where It Runs
 
-- **Renoise sandbox** (the `sandbox` tool): a remote Linux machine with ffmpeg, `rn` (renoise-kit), Python, numpy, OpenCV
-  and Pillow. It is a
+- **Renoise sandbox** (the `sandbox` tool): a remote Linux machine with ffmpeg, `mmk` (Multimedia Kit), `rn` (renoise-kit),
+  Python, numpy, OpenCV and Pillow. It is a
   Director Mode (subscription) feature: `get_account` shows `commerce.sandbox: true`, otherwise sandbox calls fail with
   `SUBSCRIPTION_REQUIRED`. Read `~/TOOLBOX.md` before the first piece of work there. Work in a project folder of its own,
   `~/projects/<yyyy-mm-dd>-remake-<slug>/`. The scripts use every CPU the sandbox may use (they read its CPU limit, which
@@ -198,8 +199,9 @@ merged two shots, an extra one split a shot), how the motion follows the source,
 on screen the source does not have. With rn 0.7+ it also reports a dissolve or fade where the source cuts, and a shot
 whose camera clearly moves otherwise than the source's (a push-in that came out as a pull-out, a pan the other way, a
 locked-off shot that drifts); each comes with the prompt change that addresses it. It also measures the result's tone
-and colour against the source clip (`rn look`): a `far` grade is fixed in the edit, not by regenerating: `rn grade
-result.mp4 --ref <source clip> -o G1.cube` and `"vf": "lut3d=file=G1.cube"` on that unit's clips. It writes `an/remake/checks/G1.json` and `G1.jpg` (per shot: source, keyframe,
+and colour against the source clip (`rn look`): a `far` grade is fixed on the file, not by regenerating: `rn grade
+result.mp4 --ref <source clip> -o G1.cube`, then `ffmpeg -i gen/G1.mp4 -vf lut3d=G1.cube -c:a copy gen/G1_graded.mp4` and
+that file in `results.json` (MMK takes no LUT, so the grade is part of the footage). It writes `an/remake/checks/G1.json` and `G1.jpg` (per shot: source, keyframe,
 result). Look at the sheet as well: identity, product and wardrobe are yours to judge. List every unit that fails (`check`, or a wrong subject on
 its sheet), then regenerate all of them in one batch, once within the retry allowance, each with the same references and the
 prompt changes its report lists (`fixes`) or its sheet calls for. If it fails again, stop spending: show the user both attempts and the
@@ -219,16 +221,16 @@ its contact sheet. A screen recording the user owns comes from the user; otherwi
 2. `python3 <skill>/scripts/build_edit.py an results.json [--audio units|source|none] [--music bed.m4a]
    --render` (background). The cut comes out at the generated footage's own resolution in the source's shape, never
    larger, even when the source is 1080p: the lowest resolution unless the user asks for more (then `--width N`).
-   It writes an rn edit, `an/remake/edit.json`: one main-track clip per source shot, each exactly
-   the source shot's frames, taken from its unit at the planned offset (snapped to the cuts the model made, slowed when the
-   generation came out short), with the overlay lines as subtitles, a short sound fade at every cut and the mix at
-   -14 LUFS / -1 dBTP. The source's transitions are made again between different pieces: a dissolve or wipe overlaps
-   the two for its measured frames (the wipe from the same side), a fade goes through black or white with the measured
-   frames out, held and in. With `--music` and a source that cuts to the beat, each cut that was on a beat moves onto
+   It writes an MMK project, `an/remake/remake.mmkproj` (made fresh each run, every piece linked into its `assets/`): one
+   main-track clip per source shot, each exactly the source shot's frames, taken from its unit at the planned offset
+   (snapped to the cuts the model made, slowed when the generation came out short), with the overlay lines as MMK text
+   clips, and `an/remake/cut.md`, the same layout as a table. The source's transitions are made again between different
+   pieces: a dissolve (MMK's cross dissolve) or wipe (the standard pack's, from the same side) overlaps the two for its
+   measured frames, a fade goes through black or white with the measured frames out, held and in. With `--music` and a source that cuts to the beat, each cut that was on a beat moves onto
    the bed's nearest beat, by at most `--beat-max` (0.2 s), lengthening one neighbour from its spare frames or by
-   playing it up to 6% slower (`--beat-sync off` keeps the source's cut points). With `--render` it runs `rn assemble`,
-   `rn qa` and `rn compare --cuts` (with rn 0.7+ `rn qa --edl` against edit.json and `rn compare --shots` too) and writes
-   `an/remake/out/remake.mp4`, `compare.mp4` (source | remake), `compare-p*.jpg` and `qc.json`.
+   playing it up to 6% slower (`--beat-sync off` keeps the source's cut points). With `--render` it runs `mmk export
+   --lufs -14`, `rn qa` (the frames, size and rate the cut must have) and `rn compare --cuts` (with rn 0.7+ `--shots`
+   too) and writes `an/remake/out/remake.mp4`, `compare.mp4` (source | remake), `compare-p*.jpg` and `qc.json`.
 3. Check before delivering:
    - the compare sheets: every shot shows the intended subject, slot identities hold across units, overlays readable and
      inside the frame;
@@ -243,11 +245,19 @@ its contact sheet. A screen recording the user owns comes from the user; otherwi
      shot, code and still shots included, whose camera move clearly differs from the source's).
    List every failing shot first, then regenerate their units in one batch as in Phase 3. After two rounds, deliver and
    name what still looks off.
-4. **Deliver.** `upload_files` the remake (and the comparison when useful), `show_result` by material ID. Return the task
-   IDs, the source-clip, keyframe and slot mapping per unit, generation parameters and warnings. Keep `edit.json` with the
-   project: later changes (a new overlay line, a different take for one shot) are an edit to it and one `rn assemble`.
-   For revisions, keep approved slot materials, keyframes and successful units; change only the identified unit or prompt
-   dimension unless the user asks for more.
+4. **Deliver.**
+   - Where `edit_video` is among your tools, the cut is an edit project the user plays and changes in the app, and its
+     edit card is the delivery: do not upload or `show_result` the render. `upload_files` every piece in `cut.md` (units,
+     code parts, stills; the source for kept shots and `--audio source`, the music bed) and start `edit_video` with a brief
+     that gives `cut.md` with each file as its `@material:{id}`, the overlay lines and the sound plan, and asks for exactly
+     that layout. Your render stays your own check.
+   - Otherwise `upload_files` the remake (and the comparison when useful), `show_result` by material ID.
+
+   Return the task IDs, the source-clip, keyframe and slot mapping per unit, generation parameters and warnings. Keep
+   `remake.mmkproj`: a later change (a new overlay line, a different take for one shot) is an MMK edit to it (`mmk agent
+   an/remake/remake.mmkproj --tool edit`) and one `mmk export`; running `build_edit.py` again makes it fresh and drops such
+   changes. For revisions, keep approved slot materials, keyframes and successful units; change only the identified unit
+   or prompt dimension unless the user asks for more.
 
 ## Failure Rules
 
@@ -263,7 +273,7 @@ content-review error.
 | A unit clip exceeds the model's reference-video limit | Re-plan with a lower `--max`; do not trim the clip silently. |
 | Slot or keyframe generation fails | Keep successful images and retry only the failed one after approval. |
 | A unit fails its check twice | Stop spending; show both attempts and the check report and ask the user. |
-| `rn` is missing or older than 0.7 | In the sandbox, report it (the sandbox image should carry it); locally, install renoise-kit. |
+| `rn` is missing or older than 0.7, or `mmk` is missing | In the sandbox, report it (the sandbox image carries both); locally, install renoise-kit and Multimedia Kit. |
 | A unit fails or times out | Resume the recorded task ID; retry only that unit after approval. |
 | Host returns `INPUT_*` / `OUTPUT_*` content-review error | Report the actual error and stop; do not retry paid create or suggest bypasses. |
 | Output copies source identity despite slots | Strengthen the source lock or replace the conflicting source; never claim text guarantees isolation. |

@@ -148,6 +148,10 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.39.0
+
+- `video-remake`'s measured route lays the cut out as an MMK project (`remake/remake.mmkproj`, what the Renoise app plays and changes) instead of an rn `edit.json`, and renders it with `mmk export --lufs -14` instead of `rn assemble`; `rn qa` and `rn compare` still check the film against the source. Transitions are MMK's cross dissolve and the standard pack's wipe, fades through black or white a colour layer over the cut, overlay lines MMK text clips, stills moved by keyframes. Where `edit_video` is among the agent's tools, the cut reaches the user as an edit project through it, with `remake/cut.md` (the layout as a table) in the brief. A `far` grade is baked into the unit's file with the LUT, since MMK takes no LUT. The 30 ms sound fade at each cut is gone: mmk 0.8 applies volume keys in about 0.1 s steps, so it would drop the sound out at every cut. `doctor.py` checks for `mmk`.
+
 ### 1.38.0
 
 - `model-routing`: a real person from the user's photo keeps their face and body. A new section, Real People From a Photo, routes re-posing, re-dressing or placing that person in a new scene or template to GPT Image 2.6 (Seedream only when the person stays untouched and only the rest of the photo changes), and asks the agent to reference the photo instead of describing the face, add an identity lock with explicit anti-retouching wording, keep the body as in the photo, lead with an upright head-and-shoulders crop, render small-in-frame people at 2k, skip intermediate person images a workflow does not need, and check the face before delivering. Seedream's routing row no longer covers portraits of real people.

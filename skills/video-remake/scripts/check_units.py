@@ -280,8 +280,8 @@ def check_clip(f: Path, ref: Path, need: float, planned_cuts: list[float], shots
         res["look"] = {"match": vs["match"], "distance": vs["distance"], "de76": vs["de76"]}
         if vs["match"] == "far":
             flags.append(f"tone and colour far from the source clip (rn look distance {vs['distance']:.0f})")
-            fixes.append(f"Grade it in the edit rather than regenerating: rn grade {f.name} --ref <source clip> -o {f.stem}.cube, "
-                         f"then \"vf\": \"lut3d=file={f.stem}.cube\" on its clips.")
+            fixes.append(f"Grade the file rather than regenerating: rn grade {f.name} --ref <source clip> -o {f.stem}.cube, then "
+                         f"ffmpeg -i {f.name} -vf lut3d={f.stem}.cube -c:a copy {f.stem}_graded{f.suffix} and that file in results.json.")
     except RuntimeError as exc:  # rn before 0.7.0 has no rn look
         res["look"] = f"skipped: {exc}"
     tail, rtail = still_tail(sig, used), still_tail(rsig, need)

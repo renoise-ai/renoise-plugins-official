@@ -7,7 +7,7 @@ description: >
   video with controlled replacements. The source video must remain attached.
 metadata:
   author: renoise
-  version: 0.6.0
+  version: 0.7.0
   category: video-production
   tags: [video, remake, replication, replacement, portable, measured]
 ---
@@ -30,8 +30,8 @@ the task; a shell only makes the measured route possible.
   hold: the whole source fits one generation of a model that takes it as reference video; it is one continuous scene or
   a few cuts the model makes in one call; no titles, captions, UI or graphics have to be set again; and one or two
   subjects are replaced. It is faster and cheaper, so it is the default whenever it fits.
-- **Measured route** (`references/measured.md`) when any of these holds and you have a shell with `rn` (renoise-kit),
-  that is the cloud sandbox (the `sandbox` tool, Director Mode) or a local shell where this skill's `scripts/doctor.py`
+- **Measured route** (`references/measured.md`) when any of these holds and you have a shell with `rn` (renoise-kit) and
+  `mmk` (Multimedia Kit), that is the cloud sandbox (the `sandbox` tool, Director Mode) or a local shell where this skill's `scripts/doctor.py`
   passes:
   - the source is longer than one generation;
   - it has many cuts or several scenes;
@@ -40,8 +40,9 @@ the task; a shell only makes the measured route possible.
   - the user asks for the source's exact timing (cuts on the beat, frame-exact).
 
   It measures the source shot by shot, opens every generated shot on an approved keyframe, generates in units that each
-  carry their own source clip, and puts the pieces back on the source's timeline with rn, checked against the source. It
-  takes longer and costs more, so use it only for what the single generation would visibly get wrong.
+  carry their own source clip, and puts the pieces back on the source's timeline as an MMK project, checked against the
+  source. Where `edit_video` is among your tools, that cut reaches the user as an edit project through `edit_video`, not
+  as a rendered file. It takes longer and costs more, so use it only for what the single generation would visibly get wrong.
 - Without such a shell, take the single-generation route for every source. When the measured route would have suited
   it, say in one line that the sandbox (Director Mode) remakes such sources shot by shot.
 - When it is borderline, take the single-generation route, and switch only if its result misses what the list names.
