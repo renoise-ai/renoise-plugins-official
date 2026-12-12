@@ -10,3 +10,5 @@ features/canvas/test-results/
 features/canvas/playwright-report/
 /test-results/
 dist/
+__pycache__/
+*.pyc
