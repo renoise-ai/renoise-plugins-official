@@ -1,6 +1,6 @@
 # Commercial Video
 
-Live-action product shots, ads, brand films and UGC. Software, apps, services, and brands whose own look is UI, type or illustration use `code-built-video.md` instead. Write prompts with `prompt-craft.md`.
+Live-action product shots, ads, brand films and UGC. Use `code-built-video.md` for 3D product animation, software demos, apps, services and brands whose own look is UI, type or illustration. Write prompts with `prompt-craft.md`.
 
 ## Selling Points Become Actions
 
