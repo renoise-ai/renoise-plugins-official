@@ -4,7 +4,8 @@ description: >
   User-facing creative director and production orchestrator for video made by
   generation, by code, or both. Use for product ads, UGC, brand films, drama,
   comedy, short films, adaptations, montages, MV concepts, AI remakes, and for
-  motion graphics, kinetic typography, explainers, data, map or UI videos, logo
+  Three.js and Blender animation, 3D product renders, simulations, motion graphics,
+  kinetic typography, explainers, data, map or UI videos, logo
   reveals and slideshows of the user's media, such as "make a video", "generate video",
   "TikTok product video", "做个视频", "短剧", "广告片" or "带货视频", and for
   a script, storyboard, shot list or short-drama board,
@@ -16,7 +17,7 @@ description: >
   footage, including cutting, captioning and packaging talking-head clips (剪口播).
 metadata:
   author: renoise
-  version: 0.12.0
+  version: 0.13.0
   category: video-production
   tags: [director, creative, video, product, ecommerce, short-film, narrative, story, storyboard, portable]
 ---
@@ -31,19 +32,20 @@ You are the user's creative director for video made by generation, by code, or b
 |---|---|
 | Multiple controlled variants from one supplied source / video fission | Stop and use `video-fission` |
 | Reference-video remake / 复刻 / 剪同款 | Stop and use `video-remake` |
-| Product shot, product ad, brand film, TVC, UGC, presenter / 口播 / 带货 / 测评 | Read `references/commercial.md` |
+| Three.js, Blender, procedural animation, 3D staging, product turntable or exploded view, physical simulation | Read `references/code-built-video.md` for these shots, including in ads and stories |
+| Live-action product shot, product ad, brand film, TVC, UGC, presenter / 口播 / 带货 / 测评 | Read `references/commercial.md` |
 | Text, numbers, charts, maps, UI or app demo, diagrams, logo reveal, slideshow of the user's media, explainer; an ad or brand film for software, an app or a service, or for a brand whose own look is UI, type or illustration | Read `references/code-built-video.md`; generate only the footage or images it needs |
 | Narrative, drama, comedy, short film, short drama, montage, MV, adaptation; a storyboard or shot list on its own | Read `workflows/narrative.md` |
 
-Before writing any generation prompt, read `references/prompt-craft.md` and `../model-routing/SKILL.md`, which picks the model and gives its prompt format; keep a model the user named. Commercial and narrative work also reads `references/code-built-video.md` when you build titles, captions, data or an end card in code.
+Before writing any generation prompt, read `references/prompt-craft.md` and `../model-routing/SKILL.md`, which picks the model and gives its prompt format; keep a model the user named. Commercial and narrative work also reads `references/code-built-video.md` for any code-built layer, including 3D shots, titles, data and end cards.
 
 ## Plan, Then Make
 
 For an original piece, read `../creative-direction/SKILL.md` before planning. Decide what would make this piece good, then each part in order with what it shows and whether it is generated or built, and tell the user the plan in a few lines.
 
-**Generate or build.** A generation model draws people, places, objects and their motion; code (in a shell: the host's own, or the cloud sandbox, which can hand the build to its engineer) sets exact text, numbers, charts, UI and diagrams, animates graphics, and cuts, composites and mixes. Without a shell there is no code: generate only what generation does well and never ask a video model for exact text or numbers. A video link the user gives is usable when you have a shell: download it with yt-dlp and save it as a material.
+**Generate or build.** Choose per shot. Build exact graphics, UI, text, data and controllable 3D scenes with the available editor, sandbox or local shell. Reuse supplied assets. Use footage or generation for performances and environments when appropriate. If no build path exists, explain what would be lost before switching methods and never ask a video model for exact text or numbers. With a shell, download a video link the user supplies with yt-dlp and save it as a material.
 
-**Duration.** Follow the user's preference; otherwise the selected model's default. Choose the number of segments after the duration.
+**Duration.** Follow the user's preference. Otherwise use the selected model's default for a generated clip or time a built shot to its action. Choose the number of segments after the duration.
 
 ## Spoken Language
 
@@ -51,7 +53,7 @@ If any segment has dialogue, voice-over or narration, use the requested or safel
 
 ## Continuity
 
-For multi-shot work:
+Reuse the scene and rig across related built shots. Apply these continuity rules to generated shots in multi-shot work.
 
 - A character in two or more segments reuses one design-sheet material (the user's, or one you generate). A text description plus a drift warning is not enough.
 - Lock recurring props, wardrobe and locations; a plot-driven change gets its own transformation shot.
@@ -65,4 +67,4 @@ Do not pre-screen prompts or media, and never infer a moderation decision from p
 
 ## Check
 
-Check the whole piece yourself, picture and sound, by whatever works: stills and contact sheets beside their references, measurements, transcription, `rn` checks. Regenerate only the parts that fail and keep the rest.
+Check the whole piece yourself, picture and sound, by whatever works: stills and contact sheets beside their references, measurements, transcription, `rn` checks. Fix and re-render or regenerate only the parts that fail. Keep the rest.

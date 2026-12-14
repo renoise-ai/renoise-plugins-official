@@ -394,6 +394,21 @@ test('director stays a thin router of craft', () => {
   assert.doesNotMatch([director, narrative, promptCraft].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
 
+test('director routes controlled 3D shots to the standalone editor reference', () => {
+  const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const guide = readFileSync('skills/director/references/code-built-video.md', 'utf8');
+  const routes = director.split('\n').filter(line => line.startsWith('|'));
+  for (const engine of ['Three.js', 'Blender']) {
+    assert.ok(routes.find(row => row.includes(engine))?.includes('references/code-built-video.md'), engine);
+    assert.ok(guide.includes(engine), engine);
+  }
+  // An editor can receive this file alone, without the director entry point or sibling references.
+  assert.match(guide, /renderFrame\(i\)/);
+  assert.match(guide, /bpy-python/);
+  assert.match(guide, /generators\/.*assets\//s);
+  assert.doesNotMatch(guide, /stylized 3D\) are generated, not built/);
+});
+
 test('portable skills hold craft, not host plumbing or capability limits', () => {
   // Approval, task tracking and delivery format belong to the agent's instructions and the Renoise tools; the agent
   // checks picture and sound itself instead of handing checks to the user.
