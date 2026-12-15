@@ -230,7 +230,9 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /omit `audioGeneration`/i);
   assert.match(routing, /about 10 minutes before starting/);
   assert.match(routing, /never pick HappyWan Prime unless the user names it/i);
-  // A real person re-posed, re-dressed or swapped into a template goes to Nano Banana 3
+  // Nano Banana 3 is the SOTA flagship image model (up to 8K + free thinkingLevel) and handles real-person swaps
+  assert.match(routing, /Peak-quality image generation or editing[^\n]*`nano-banana-3`/);
+  assert.match(routing, /thinkingLevel[^\n]*high/);
   assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
   assert.match(routing, /Only when the user asks for OmniHuman by name/);
   // Suno returns two takes per task; source tracks must be the user's own
