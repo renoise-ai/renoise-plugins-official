@@ -1,18 +1,19 @@
 # Video Routing (Primary)
 
-Use the most specific row that fits; a general row is the fallback. For named families or secondary specialists (Gemini Omni Flash, MiniMax H3, FLUX 3, Kling 4, Vidu Q4, Grok Video, OmniHuman 2.0), read `references/video-specialists.md`. When putting a real person from the user's photo into video, also read `references/real-people.md`.
+Use the most specific row that fits; a general row is the fallback. For secondary specialists (Gemini Omni Flash, MiniMax H3, FLUX 3, Vidu Q4, Grok Video, OmniHuman 2.0), read `references/video-specialists.md`. For a real person from a user photo, also read `references/real-people.md`.
 
 ## Primary Routing
 
 | Task | Prefer | Why |
 |---|---|---|
-| Putting the user's person into a reference video (face/person-swap template, or `video-remake` person swap) | `seedance-2.5-flash` at 720p | Likeness needs pixels: 480p loses features through turns, while 720p keeps them. Flash takes the same edit/reference roles well below full 720p cost and overrides a template's 480p. Use `seedance-2.5-byteplus` for 1080p or higher reference counts; keep Seedance 2.5 Unlimited when allowance covers it. |
-| Source-video edits, forward/backward extension, 4K delivery, lip-sync dialogue, product templates, quiet ambient scenes, heavy mixed references, or general fallback | `seedance-2.5-byteplus` (`seedance-2.5-flash` for faster, cheaper 480p–720p) | Highest reference limits and usable-shot rate; handles edits, extensions, lip-sync, product consistency, and quiet ambience. Use `seedance-2.5-flash` when 1080p/4K and large reference counts aren't needed—including budget 480p–720p shots needing first/last frames or silent output (`audioGeneration: false`), which MAGI-2 cannot do. |
-| Budget 1080p video, text-to-video, beat-synced multi-shot cuts, or rhythm-driven remix templates (no first/last frames, lip-sync, strict cross-cut person/product continuity, silent output, or source-video edit) | `magi-2` | 1080p at ~1/6 of Seedance 2.5's per-second price (~3 min median), hits every beat of long/multi-shot scripts. 4–30s, native audio always on (omit `audioGeneration`), up to 10 images + 5 videos + 5 audio clips (reference audio needs an image or video beside it); no endpoint frames. |
-| Single shots of 31–45 seconds, fine hand/object physics (melting, opening, pouring), big expressive acting, reference-video style transfer, or quality-first reference-image shots and first/last frames | `happywan` | Strong on faces, hands, object physics, big expressions, style transfer, endpoint frames, and 2–45s single takes (up to 70 materials). Always tell the user it takes about 10 minutes before starting. Never pick HappyWan Prime unless the user names it. |
-| Digital human: a person talking or singing to camera (talking head, presenter monologue, dubbed avatar, lip-synced song) | `wan3.0-video`, through the `ai-avatar` skill | Takes of up to 30s joined in order; for a given voice, each take gets up to 15s as reference audio and lip-syncs to it while hands, products, and camera still follow the prompt. Outside digital humans, use `wan3.0-video` (or Wan 3.0 Prime) only when the user asks for Wan by name—never as a general budget default. `omnihuman-2.0` only when the user names it. |
-| Translate a video's speech into another language (same picture, music, and effects, re-voiced per speaker) | `eleven-dubbing-v1` | Dubs a 1–300s source into a same-length mp4, billed per second; it does not re-time lips, so for an on-camera presenter whose mouth must match, generate translated TTS and lip-sync take by take with `wan3.0-video`. |
-| Upscale an existing video without changing its content | `upscale-video-topaz-starlight-2.6` | Dedicated restoration/upscaling (Starlight Precise 2.6, replaces 2.5): 1080p/4K from 1–150s source, optional sharpness and 30/60 fps interpolation. Use an edit model if content should change. |
+| Putting the user's person into a reference video (face/person-swap template, or `video-remake` person swap) | `seedance-2.5-flash` at 720p | Likeness needs pixels: 480p loses features through turns; 720p keeps them. Flash takes the same edit/ref roles well below full 720p cost and overrides a template's 480p. Use `seedance-2.5-byteplus` for 1080p or higher ref counts; keep Unlimited when allowance covers it. |
+| Source-video edits, forward/backward extension, 4K delivery, lip-sync dialogue, product templates, quiet ambient scenes, heavy mixed references, or general fallback | `seedance-2.5-byteplus` (`seedance-2.5-flash` for faster, cheaper 480p–720p) | Highest ref limits and usable-shot rate. Use `seedance-2.5-flash` when 1080p/4K and large ref counts aren't needed—including budget 480p–720p shots needing first/last frames or silent output (`audioGeneration: false`), which MAGI-2 cannot do. |
+| Budget 1080p video, text-to-video, beat-synced multi-shot cuts, or rhythm-driven remix templates (no endpoint frames, lip-sync, strict cross-cut continuity, silent output, or video edit) | `magi-2` | 1080p at ~1/6 Seedance 2.5 price (~3 min median), hits every beat of long/multi-shot scripts. 4–30s, audio always on (omit `audioGeneration`), ≤10 images + 5 videos + 5 audio (ref audio needs an image/video beside it); no endpoint frames. |
+| Anime / 2D cel animation shots (text-to-video or first/last frames, no multi-reference inputs) | `kling-4.5-preview` | Standout specifically for anime (3–45s, 480p/1080p); **only** route anime here—never pick it unprompted for live-action, 3D, or general video. Takes text or first/last frames only (no ref image/video/audio; route multi-ref anime continuity, lip-sync, or edits to Seedance 2.5 or HappyWan). |
+| Single shots of 31–45s, fine hand/object physics, big expressive acting, ref-video style transfer, or quality-first ref-image / endpoint-frame shots | `happywan` | Strong on faces, hands, physics, expressions, style transfer, endpoint frames, and 2–45s takes (≤70 materials). Tell the user it takes ~10 minutes before starting. Never pick HappyWan Prime unless named. |
+| Digital human: a person talking or singing to camera (talking head, presenter, dubbed avatar, lip-synced song) | `wan3.0-video`, through the `ai-avatar` skill | Takes ≤30s joined in order; for a given voice, each take gets ≤15s reference audio to lip-sync to while hands/camera follow the prompt. Outside digital humans, use `wan3.0-video` (or Prime) only when the user asks for Wan by name. `omnihuman-2.0` only when named. |
+| Translate a video's speech into another language (same picture/music/SFX) | `eleven-dubbing-v1` | Dubs 1–300s into same-length mp4; does not re-time lips—for on-camera lip-sync, generate TTS and drive `wan3.0-video`. |
+| Upscale an existing video without changing content | `upscale-video-topaz-starlight-2.6` | Dedicated upscaler (replaces 2.5): 1080p/4K from 1–150s source, optional sharpness and 30/60 fps interpolation. |
 
 ## Primary Video Prompting Styles
 
@@ -34,13 +35,19 @@ Constraints: no subtitles/logo/watermark unless requested.
 - Use a few stable identity traits (not a biography), one clear camera behavior per beat, physical action details (body part, speed, force, consequence), externalized emotion, and explicit dialogue/sound.
 - For a source-video edit, name the source, the change, its time range if relevant, and what stays unchanged. For extension, state forward/backward direction and visual/motion/audio continuity across the boundary.
 
+### Kling 4.5 Preview — anime specialist only
+
+Use only for anime / 2D animation (or when the user names Kling 4.5); outside anime, route to Seedance 2.5, MAGI-2, or HappyWan instead.
+
+- Modes: text-to-video, `first_frame`, `last_frame` alone, or `first_frame` + `last_frame` (3–45s, 480p or 1080p—pass `1080p` explicitly when needed since omitted resolution defaults to 480p). No `reference_image`, `reference_video`, or `reference_audio`.
+- Omit ratio in frame mode (follows the frame) and omit `audioGeneration` (no audio toggle; passing it fails).
+
 ### HappyWan — concrete blocking with clean references
 
-Tell the user before starting that it takes about 10 minutes. Never pick HappyWan Prime unless the user names it.
+Tell the user it takes about 10 minutes before starting. Never pick HappyWan Prime unless the user names it.
 
-- Keep references clean and consistent (same outfit/props, no conflicting refs; establish connected spaces when action spans locations). Write `@material:<ID>` mentions.
-- Choose frame mode (first, first+last, or last alone; omit ratio) or reference mode (up to 50 images, 10 videos, 10 audio clips), never both.
-- Write blocking as concrete time-coded beats, state where handled props end up (unassigned props vanish), and keep multi-item handoffs simple. Avoid quiet scenes (adds background music), long text-only shots (drifts), lip-sync, and video editing/extension.
+- Clean, consistent refs (same outfit/props); write `@material:<ID>` mentions. Frame mode (first, first+last, or last alone; omit ratio) or reference mode (≤50 images, 10 videos, 10 audio), never both.
+- Concrete time-coded beats; state where handled props end up. Avoid quiet scenes (adds music), long text-only shots (drifts), lip-sync, and video editing/extension.
 
 ### Wan 3.0 — digital human or by name only
 

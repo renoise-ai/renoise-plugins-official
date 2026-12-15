@@ -11,7 +11,6 @@ Use these only when their specific capability is needed or the user names the fa
 | Fast H3-family T2V, first/last-frame, or reference-to-video with image/video/audio sources | `hailuo-h3-max` | Faster multimodal tier; suitable for source-video variants without discarding the source. |
 | Fastest, lowest-cost H3-family T2V or first/last-frame generation without generic references | `h3-max-turbo` | Supports text and endpoint frames, not reference image/video/audio inputs; use H3 Max or H3 for references. |
 | Single 2K/4K shot from text or first(/last) frames, native sound, no other references | `flux-3-video` | Cheapest 2K/4K single shot (5–20s, cheaper per second than Seedance 2.5 at 1080p); no reference images, video, or audio. |
-| Kling-family work, 3–30s shots up to 4K with up to 10 ref images and 5 ref videos | `kling-4.0-omni` (any ref); `kling-4.0` (T2V or first/last frames) | Current Kling generation (~Seedance 2.5 price); native audio always on; frames and references do not mix. |
 | Image-driven video at 2K/4K, or 1–15 reference images with optional reference audio | `vidu-q4` | Needs a first frame or reference images (no T2V), up to 16s; slow, especially at 2K/4K. |
 | xAI one-image animation with native sound | `grok-video-1.5` | Newest Grok video generation; live Renoise contract requires exactly one input image. |
 
