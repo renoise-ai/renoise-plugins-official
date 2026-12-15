@@ -9,7 +9,7 @@ description: >
 user-invocable: false
 metadata:
   author: renoise
-  version: 0.17.0
+  version: 0.17.1
   category: media-generation
   tags: [model-routing, prompting, image, video, audio, portable]
 ---
@@ -24,7 +24,7 @@ Load only the reference file for the active modality. Live model capabilities ar
 |---|---|
 | Image generation or editing | `references/image.md` |
 | Video (primary: Seedance 2.5, MAGI-2, HappyWan, Kling 4.5, Wan 3.0, Topaz, Dubbing) | `references/video.md` |
-| Video (secondary specialists: Gemini Omni, MiniMax H3, FLUX 3, Vidu Q4, Grok Video, OmniHuman) | `references/video-specialists.md` |
+| Video (secondary specialists: Gemini Omni, MiniMax H3, FLUX 3, Vidu Q4, OmniHuman) | `references/video-specialists.md` |
 | Music (songs, beds, covers, extends, section replacement) | `references/audio-music.md` |
 | Speech, TTS, voice cloning, sound scenes, dubbing audio, or SFX | `references/audio-speech.md` |
 | Putting a real person from a user photo into an image or video | Also load `references/real-people.md` |
