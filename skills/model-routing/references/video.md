@@ -1,6 +1,6 @@
 # Video Routing (Primary)
 
-Pick the most specific row that fits. For secondary specialists (Gemini Omni Flash, MiniMax H3, FLUX 3, Vidu Q4, Grok Video, OmniHuman 2.0), read `references/video-specialists.md`. For a real person from a user photo, also read `references/real-people.md`.
+Pick the most specific row that fits. For secondary specialists (Gemini Omni Flash, MiniMax H3, FLUX 3, Vidu Q4, OmniHuman 2.0), read `references/video-specialists.md`. For a real person from a user photo, also read `references/real-people.md`.
 
 | Task | Prefer | Why |
 |---|---|---|

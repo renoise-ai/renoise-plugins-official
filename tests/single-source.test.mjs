@@ -203,8 +203,8 @@ test('model routing keeps only useful specialists without replacing capabilities
     'seedance-2.5-byteplus', 'seedance-2.5-flash', 'magi-2', 'happywan',
     'nano-banana-3', 'wan3.0-video',
     'mj-v8.2', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'seedream-5-5',
-    'lyria-pro', 'fish-s3-pro', 'fish-drama-3', 'seed-audio-1.5', 'grok-image', 'grok-image-quality',
-    'grok-video-1.5', 'gemini-omni-flash', 'hailuo-h3', 'hailuo-h3-max', 'h3-max-turbo',
+    'lyria-pro', 'fish-s3-pro', 'fish-drama-3', 'seed-audio-1.5',
+    'gemini-omni-flash', 'hailuo-h3', 'hailuo-h3-max', 'h3-max-turbo',
     'upscale-video-topaz-starlight-2.5', 'omnihuman-2.0', 'mureka-song-9', 'eleven-sfx-v2', 'gemini-3.8-flash-tts',
     'flux-3-video', 'flux-3-max', 'kling-4.5-preview', 'vidu-q4', 'eleven-dubbing-v1',
     'suno-v6', 'suno-v6-cover', 'suno-v6-extend', 'suno-v6-accompaniment', 'suno-v6-replace-section',
@@ -212,7 +212,8 @@ test('model routing keeps only useful specialists without replacing capabilities
   for (const obsolete of [
     'seed-audio-1.0', 'eleven-tts-v4', 'wan3.0-video-prime', 'happywan-prime', 'kling-4.0', 'kling-4.0-omni',
     'seedance-2.0-byteplus', 'seedance-2.0-fast-byteplus', 'seedance-2.0-mini-byteplus',
-    'gpt-image-2', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'grok-video', 'midjourney-v7', 'mj-v8.1', 'happyhorse-1.0', 'kling-3.0-omni', 'lyria-clip',
+    'gpt-image-2', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'midjourney-v7', 'mj-v8.1', 'happyhorse-1.0', 'kling-3.0-omni', 'lyria-clip',
+    'grok-image', 'grok-image-quality', 'grok-video', 'grok-video-1.5',
     'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
   ]) assert.ok(!routing.includes(`\`${obsolete}\``), `${obsolete} should not be routed`);
   assert.match(routing, /Route only to the newest live generation/);
