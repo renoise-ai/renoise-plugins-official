@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -31,7 +31,14 @@ const removed = [
   'skills/director/commercial',
   'skills/storyboard-sheet',
   'skills/director/references/visual-dev.md',
+  'skills/creative-direction',
 ];
+
+const readSkillTree = (id) => {
+  const skill = readJSON('skills/manifest.json').skills.find((entry) => entry.id === id);
+  const paths = skill.files ?? [skill.entry];
+  return paths.map((file) => readFileSync(file, 'utf8')).join('\n');
+};
 
 test('skill manifest separates portable creative methods from local execution', () => {
   const manifest = readJSON('skills/manifest.json');
@@ -41,7 +48,6 @@ test('skill manifest separates portable creative methods from local execution', 
   const byId = new Map(manifest.skills.map((skill) => [skill.id, skill]));
   assert.deepEqual([...byId.keys()].sort(), [
     'canvas',
-    'creative-direction',
     'director',
     'model-routing',
     'renoise-cli',
@@ -50,8 +56,6 @@ test('skill manifest separates portable creative methods from local execution', 
     'video-remake',
   ]);
   assert.equal(byId.get('director').runtime, 'portable');
-  assert.equal(byId.get('creative-direction').runtime, 'portable');
-  assert.deepEqual(byId.get('creative-direction').requires, []);
   assert.equal(byId.get('model-routing').runtime, 'portable');
   assert.equal(byId.get('video-fission').runtime, 'portable');
   assert.equal(byId.get('video-remake').runtime, 'portable');
@@ -155,7 +159,10 @@ test('conversations use the Renoise MCP tools; renoise-cli is for terminals, scr
 });
 
 test('annotation-board source-video edits keep the Seedance edit contract on the MCP tools', () => {
-  const canvas = readFileSync('skills/canvas/SKILL.md', 'utf8');
+  const canvas = [
+    readFileSync('skills/canvas/SKILL.md', 'utf8'),
+    readFileSync('skills/canvas/references/video-frame-review.md', 'utf8'),
+  ].join('\n');
   assert.match(canvas, /`duration: -1`, `ratio: "adaptive"`/);
   assert.match(canvas, /passing that exact task in `estimate_cost` `tasks`/);
   assert.doesNotMatch(canvas, /`edit: true`|hasVideoReference/);
@@ -180,7 +187,13 @@ test('annotation-board paid generation requires post-preview approval bound to t
 });
 
 test('model routing keeps only useful specialists without replacing capabilities', () => {
-  const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
+  const routingEntry = readFileSync('skills/model-routing/SKILL.md', 'utf8');
+  const routingFiles = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'model-routing').files;
+  for (const file of routingFiles.filter((p) => p !== 'skills/model-routing/SKILL.md')) {
+    const rel = file.slice('skills/model-routing/'.length);
+    assert.ok(routingEntry.includes(rel), `model-routing entry routes to ${rel}`);
+  }
+  const routing = readSkillTree('model-routing');
   for (const model of [
     'seedance-2.5-byteplus', 'seedance-2.5-flash', 'magi-2', 'happywan',
     'nano-banana-3', 'wan3.0-video',
@@ -222,7 +235,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(readFileSync('skills/director/references/commercial.md', 'utf8'), /Talking-head segments:[^\n]*`wan3\.0-video`/);
   assert.match(routing, /generic GPT Image request to GPT Image 2\.6 Sunburst/);
   assert.match(routing, /`gpt-image-2\.6-sunburst` with `outputFormat: "gif"`/);
-  assert.match(routing, /use Flare when explicitly requested/i);
+  assert.match(routing, /use Flare[\s\S]{0,30}when explicitly requested/i);
   assert.match(routing, /H3 Max[\s\S]*live image\/video\/audio reference roles/);
   assert.match(routing, /source video needs `reference_video`; `first_frame` alone is not equivalent/);
   assert.match(routing, /H3 Max Turbo supports text and first\/last-frame modes, not generic references/);
@@ -357,7 +370,10 @@ test('installer runs when invoked through a symlink', () => {
 });
 
 test('setup keeps managed CLI current and still gates manual install', () => {
-  const setup = readFileSync('skills/renoise-setup/SKILL.md', 'utf8');
+  const setup = [
+    readFileSync('skills/renoise-setup/SKILL.md', 'utf8'),
+    readFileSync('skills/renoise-setup/references/native-cli.md', 'utf8'),
+  ].join('\n');
   const cli = readFileSync('skills/renoise-cli/SKILL.md', 'utf8');
   const installer = readFileSync('skills/renoise-setup/scripts/install-cli.mjs', 'utf8');
   assert.match(setup, /https:\/\/download\.renoise\.ai\/cli\/latest\.json/);
@@ -374,6 +390,16 @@ test('setup keeps managed CLI current and still gates manual install', () => {
   assert.match(installer, /needsManagedUpdate/);
 });
 
+test('no skill markdown file grows into a god file', () => {
+  const mdFiles = readdirSync('skills', { recursive: true })
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => join('skills', file));
+  assert.ok(mdFiles.length >= 20, 'expected skill markdown files');
+  for (const path of mdFiles) {
+    assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
+  }
+});
+
 test('director stays a thin router of craft', () => {
   const director = readFileSync('skills/director/SKILL.md', 'utf8');
   const narrative = readFileSync('skills/director/workflows/narrative.md', 'utf8');
@@ -381,7 +407,7 @@ test('director stays a thin router of craft', () => {
   const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
   assert.ok(Buffer.byteLength(director) < 8_000, 'director entry point should stay under 8 KB');
   for (const path of files) assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
-  for (const file of ['workflows/narrative.md', 'references/commercial.md', 'references/prompt-craft.md', 'references/code-built-video.md']) {
+  for (const file of ['workflows/narrative.md', 'references/creative-direction.md', 'references/commercial.md', 'references/prompt-craft.md', 'references/code-built-video.md']) {
     assert.ok(files.includes(`skills/director/${file}`));
     assert.ok(director.includes(file), `director routes to ${file}`);
   }

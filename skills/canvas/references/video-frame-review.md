@@ -1,24 +1,21 @@
-# Video-frame review
+# Video-frame review and source-video edit default (hard rule)
 
-Treat an extracted frame as a time-localized instruction on its source video, with provenance:
+An extracted frame with `sourceVideoAssetId`, `sourceVideoSha256`, and `sourceTimeMs` is a time-localized edit of that source video by default—never animate the screenshot as a new clip.
 
-- source video asset ID;
-- source SHA-256;
-- exact `timeMs`.
+## Authoritative Source and Temporal Semantics
 
-The default operation is to revise the source video around the annotated time, not to animate the screenshot as a new clip. The source video remains authoritative for duration, audio, timing, camera, composition, and all unannotated content. The screenshot and structured marks explain the requested local change.
+- The source video is authoritative for duration, audio, timing, camera, composition, and all unannotated portions; annotated frame PNGs explain what to change. Confirm the intent preserves video asset ID, SHA-256, and `sourceTimeMs`, and prepare both source video and annotated frames via `interpretation.preparableAssetIds`.
+- Never route same-video timestamp frames as standalone image-to-video, first/last-frame interpolation, or a new short clip merely because two screenshots exist—that requires an explicit user request ("生成新片段", "首尾帧插值", etc.).
+- `videoEditContexts[].annotatedTimeMs` and `candidateBoundsMs` are anchors, not a confirmed interval (`annotationBoundsMs` stays null until intent analysis resolves semantics):
+  - **One continuous action/transformation** linked across frames → may promote `candidateBoundsMs` to the bounded edit interval.
+  - **Independent changes** → keep as separate local anchors; do not rewrite unmentioned time between them.
+  - **Tracking one subject / "replace all appearances"** → analyze the source video first and bind regions to the subject over time; if bounded interval vs tracking samples materially changes output, model, or price, ask one focused question before estimating.
+- **Single annotated timestamp:** still source-video editing. Use an explicit textual range if supplied; otherwise ask only for the missing temporal boundary when it materially affects routing, cost, or output. Do not generalize a single frame to the whole clip or fall back to frame animation.
 
-Confirm that the intent preserves the video asset ID, SHA-256, and `sourceTimeMs`. Use `interpretation.preparableAssetIds` to prepare both the source video and annotated frame assets. Never upload only the screenshots and then select a first/last-frame generation model.
+## Upload, Task Contract, and Seedance Time Adapter
 
-For two or more same-video frames:
-
-- Treat `candidateBoundsMs` as a candidate only. Multiple timestamps do not become an explicit range merely because there are two of them.
-- If the instruction and source-video analysis link them as one action or transformation, their earliest/latest timestamps may bound the source-video edit interval.
-- If they describe independent changes, keep them as separate local anchors; do not rewrite the unmentioned time between them.
-- If they track one subject across time, bind them as tracking anchors. Ask the user whether to edit a bounded interval or all relevant appearances when that distinction materially changes the result.
-
-For one frame, use a textual range when supplied. If the temporal extent is missing and affects routing or cost, ask for that boundary while keeping the operation classified as source-video editing.
-
-Do not generalize a frame annotation to the entire clip. Conversely, do not reinterpret timecoded frames as standalone endpoint images unless the user explicitly asks for a new clip or interpolation. The player is only a seeking aid; the structured provenance defines the edit target.
-
-After model routing, use Seedance 2.5's integer-second prompt convention (`[4s]`, confirmed ranges such as `[0s-4s]`) while retaining exact `sourceTimeMs` internally. Other models keep their existing time expression.
+- Choose a live model and role accepting the authoritative source video; if none exists, stop and explain—never silently replace with endpoint-frame generation.
+- Upload the authoritative source video as `reference_video` (`scope: "user"`) and each rendered annotation guide as `reference_image` (`scope: "mask"`). Pass guides only when the routed model accepts extra reference images, and state that visible rectangles/arrows/text are location instructions that must not appear in the output. Preserve reference order.
+- Build the task with `duration: -1`, `ratio: "adaptive"`, the resolution, and `references` `[{ source: reference_video }, { annotated frame: reference_image }]`. Estimate by passing that exact task in `estimate_cost` `tasks` (the attached source video's length sets the price), then create with `create_tasks` using the task `estimate_cost` returned.
+- **Seedance edit trigger:** end the final prompt with `[Edit the video as instructed above]` unless already present. This is the explicit source-video edit trigger paired with `duration: -1`; do not append it to forward/backward extension or ordinary reference generation prompts.
+- **Seedance 2.5-only time adapter:** after routing specifically to `seedance-2.5-byteplus` / `sd-2.5`, render each annotated guide reference with an integer-second suffix such as `@material:42 [4s]`, using `floor(sourceTimeMs / 1000)`, and a confirmed continuous interval as `[0s-4s]`. Keep exact milliseconds in structured reasoning, never send `00:04.195` as provider time syntax, keep the transformation idempotent, and do not apply this normalization to any other image or video model.
