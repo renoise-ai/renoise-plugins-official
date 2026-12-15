@@ -8,9 +8,7 @@
       "entry": "skills/director/SKILL.md",
       "files": [
         "skills/director/SKILL.md",
-        "skills/director/workflows/narrative.md",
-        "skills/director/references/commercial.md",
-        "skills/director/references/prompt-craft.md",
+        "skills/director/references/agent-router.md",
         "skills/director/references/code-built-video.md"
       ],
       "requires": [
@@ -26,21 +24,14 @@
       ]
     },
     {
-      "id": "creative-direction",
-      "runtime": "portable",
-      "entry": "skills/creative-direction/SKILL.md",
-      "files": [
-        "skills/creative-direction/SKILL.md"
-      ],
-      "requires": []
-    },
-    {
       "id": "video-remake",
       "runtime": "portable",
       "entry": "skills/video-remake/SKILL.md",
       "files": [
         "skills/video-remake/SKILL.md",
-        "skills/video-remake/references/measured.md"
+        "skills/video-remake/references/person-swap.md",
+        "skills/video-remake/references/measured.md",
+        "skills/video-remake/references/measured-build.md"
       ],
       "requires": [
         "models.read",
@@ -85,7 +76,13 @@
       "runtime": "portable",
       "entry": "skills/model-routing/SKILL.md",
       "files": [
-        "skills/model-routing/SKILL.md"
+        "skills/model-routing/SKILL.md",
+        "skills/model-routing/references/real-people.md",
+        "skills/model-routing/references/image.md",
+        "skills/model-routing/references/video.md",
+        "skills/model-routing/references/video-specialists.md",
+        "skills/model-routing/references/audio-music.md",
+        "skills/model-routing/references/audio-speech.md"
       ],
       "requires": [
         "models.read"

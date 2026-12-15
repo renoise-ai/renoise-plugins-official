@@ -1,0 +1,11 @@
+# Real People From a Photo
+
+Applies whenever a real person from the user's photo is put into an image or video (face/person swap, template, portrait edit). Every model drifts toward a slimmer, younger, airbrushed stranger unless constrained, and describing the face in words pulls it further away from the photo. A template's own stricter rules still apply.
+
+- **Image model choice:** When the person is re-posed, re-dressed, re-lit, swapped into another person's place or placed in a new scene or template, use `nano-banana-3` (Seedream drifts to a slimmer, younger face despite prompt locks). Use `seedream-5-5` only when the person stays untouched and only the background/objects change.
+- **Reference, do not describe:** Point to `the person in @material:<ID>` and omit written descriptions of face shape, eyes, nose, skin, age, or ethnicity; describe only what changes (clothes, pose, scene). Avoid beauty words (`flawless`, `glowing`, `radiant`, `beautiful`, `perfect features`).
+- **Identity lock (for the generation model prompt):** Include an English lock close to:
+  `IDENTITY LOCK: reproduce this exact person with a photographic identity match: the same bone structure, face shape and width, cheeks, eye shape and eyelids, brows, nose, lips, jawline, skin tone and skin texture. Copy the face from the reference; do not reinterpret or idealize it. Do NOT beautify, do NOT slim the face, do NOT make them look younger, do NOT average them with other faces. No beauty filter, no digital smoothing, no airbrushing, no plastic or waxy skin.`
+  Keep their body build, height, and proportions from the photo unless asked to change them.
+- **Framing and resolution:** Put a head-and-shoulders code crop first among identity references and the full photo second (if sideways, blurry, tiny, profile-only, or crowded, ask for a clearer photo). Render at `2k` rather than `1k` for full-body/wide shots so the face has enough pixels.
+- **Avoid intermediate redraws:** Skip intermediate character sheets or generated first frames of a real person unless the workflow requires one—each image-model redraw shifts the face away from the photo. If an output does not read as the same person, report it and redo with a closer crop or extra angle rather than delivering a drifted face.

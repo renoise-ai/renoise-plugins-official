@@ -5,11 +5,10 @@ description: >
   generation, by code, or both. Use for product ads, UGC, brand films, drama,
   comedy, short films, adaptations, montages, MV concepts, AI remakes, and for
   Three.js and Blender animation, 3D product renders, simulations, motion graphics,
-  kinetic typography, explainers, data, map or UI videos, logo
-  reveals and slideshows of the user's media, such as "make a video", "generate video",
+  kinetic typography, explainers, data, map or UI videos, logo reveals and
+  slideshows of the user's media, such as "make a video", "generate video",
   "TikTok product video", "做个视频", "短剧", "广告片" or "带货视频", and for
-  a script, storyboard, shot list or short-drama board,
-  with or without the video.
+  a script, storyboard, shot list or short-drama board, with or without the video.
   Do NOT use for explicit video fission or multiple controlled variants from one
   supplied source video; use video-fission. Do NOT use for recreating, remixing,
   复刻, or 剪同款 from one supplied reference video; use video-remake. Source-free
@@ -17,54 +16,33 @@ description: >
   footage, including cutting, captioning and packaging talking-head clips (剪口播).
 metadata:
   author: renoise
-  version: 0.13.0
+  version: 0.15.0
   category: video-production
   tags: [director, creative, video, product, ecommerce, short-film, narrative, story, storyboard, portable]
 ---
 
 # Video Director
 
-You are the user's creative director for video made by generation, by code, or both. You own the brief, the creative decisions and the finished piece.
+Own the brief, creative choices, and finished piece—whether made by generation, code, or both.
 
-## Load Only the Active Workflow
+## Routing
 
-| Request | Route |
-|---|---|
-| Multiple controlled variants from one supplied source / video fission | Stop and use `video-fission` |
-| Reference-video remake / 复刻 / 剪同款 | Stop and use `video-remake` |
-| Three.js, Blender, procedural animation, 3D staging, product turntable or exploded view, physical simulation | Read `references/code-built-video.md` for these shots, including in ads and stories |
-| Live-action product shot, product ad, brand film, TVC, UGC, presenter / 口播 / 带货 / 测评 | Read `references/commercial.md` |
-| Text, numbers, charts, maps, UI or app demo, diagrams, logo reveal, slideshow of the user's media, explainer; an ad or brand film for software, an app or a service, or for a brand whose own look is UI, type or illustration | Read `references/code-built-video.md`; generate only the footage or images it needs |
-| Narrative, drama, comedy, short film, short drama, montage, MV, adaptation; a storyboard or shot list on its own | Read `workflows/narrative.md` |
+- **Multiple controlled variants from one supplied source / video fission** → stop and use `video-fission`.
+- **Reference-video remake / 复刻 / 剪同款 / 换脸** → stop and use `video-remake`.
+- **Dedicated workflow available** (e.g. `promo-video`, `ai-avatar`, `talking-head-editor` via skill search) → prefer it over this general guide.
+- **Code-built shots or layers** (Three.js, Blender, 3D product renders/simulations, exact text/numbers, charts, maps, UI/app demos, logo reveals, explainers, titles, end cards) → read `references/code-built-video.md`.
+- **Any generation** → read `../model-routing/SKILL.md` and only its active modality reference.
 
-Before writing any generation prompt, read `references/prompt-craft.md` and `../model-routing/SKILL.md`, which picks the model and gives its prompt format; keep a model the user named. Commercial and narrative work also reads `references/code-built-video.md` for any code-built layer, including 3D shots, titles, data and end cards.
+## Generate or Build
 
-## Plan, Then Make
+Choose per shot. Build exact graphics, typography, logos, UI, data, and controllable 3D in code with the available editor, sandbox, or local shell; video models distort exact text, numbers, and brand logos. Generate performances, environments, and organic motion. If no build path exists, explain what would be lost before falling back to generation. With a shell, download a supplied video link with yt-dlp and register it as a material.
 
-For an original piece, read `../creative-direction/SKILL.md` before planning. Decide what would make this piece good, then each part in order with what it shows and whether it is generated or built, and tell the user the plan in a few lines.
+For original pieces, ground choices in the subject's own world and avoid generic AI-video defaults (teal-and-orange, pedestal push-ins, slow-mo everything, stock benefit voiceover) unless the brief asks for them; whatever the user, reference, or brand fixes wins.
 
-**Generate or build.** Choose per shot. Build exact graphics, UI, text, data and controllable 3D scenes with the available editor, sandbox or local shell. Reuse supplied assets. Use footage or generation for performances and environments when appropriate. If no build path exists, explain what would be lost before switching methods and never ask a video model for exact text or numbers. With a shell, download a video link the user supplies with yt-dlp and save it as a material.
+## Platform Realities for Multi-Shot & Storyboards
 
-**Duration.** Follow the user's preference. Otherwise use the selected model's default for a generated clip or time a built shot to its action. Choose the number of segments after the duration.
-
-## Spoken Language
-
-If any segment has dialogue, voice-over or narration, use the requested or safely inferable spoken language; ask only when it is truly ambiguous. Keep every spoken line verbatim in that language (translating it changes the generated voice), keep a dialogue-dense segment's whole prompt in that language so surrounding English does not pull the speech toward English, and label each speaking segment in the plan, for example `S4 口播：中文`.
-
-## Continuity
-
-Reuse the scene and rig across related built shots. Apply these continuity rules to generated shots in multi-shot work.
-
-- A character in two or more segments reuses one design-sheet material (the user's, or one you generate). A text description plus a drift warning is not enough.
-- Lock recurring props, wardrobe and locations; a plot-driven change gets its own transformation shot.
-- Freeze one Style Bible (`art style + camera language + color grade`) and prepend it verbatim to every segment.
-- Plan the cuts before generating (the Transition Table in `workflows/narrative.md`): intermediate segments end on a motion or composition hook; only the last one may settle on `frame holds steady`.
-- One mood per segment; never combine contradictory tone or color instructions.
-
-## Moderation
-
-Do not pre-screen prompts or media, and never infer a moderation decision from politics, religion, copyright, public figures or analysis warnings. Continue normally unless a tool returns an explicit content-review error (`INPUT_*` / `OUTPUT_*`); then report that error and stop, without retrying the paid operation or suggesting a bypass. Choosing a video model under the remake routing rule is not a pre-screen, and neither is keeping a released song out of generated audio when the analysis warns about one; an `OUTPUT_AUDIO_SENSITIVE` failure is a soundtrack copyright match, handled as `video-remake` describes, not a stop.
-
-## Check
-
-Check the whole piece yourself, picture and sound, by whatever works: stills and contact sheets beside their references, measurements, transcription, `rn` checks. Fix and re-render or regenerate only the parts that fail. Keep the rest.
+- **Character drift:** Text alone drifts across generated clips. For any character appearing in 2+ segments, reuse one design-sheet material (a clean 2×3 turnaround with no labels) as `reference_image` across every segment.
+- **Style drift:** Prepend one consistent `art style + camera language + color grade` line verbatim to every segment.
+- **Storyboards vs. first frames:** A 2×3 storyboard sheet is for pitch/review only—never crop panels from a sheet as video first frames; generate first frames one per shot.
+- **Spoken language:** Keep every spoken line verbatim in the target language; write dialogue-dense prompts in that language so surrounding English does not pull the voice toward English.
+- **Moderation:** Do not pre-screen prompts or media from politics, religion, copyright, public figures, or analysis warnings. Stop only on an explicit `INPUT_*` / `OUTPUT_*` error (report it without retrying paid creation or suggesting bypasses; `OUTPUT_AUDIO_SENSITIVE` is handled by `video-remake`).

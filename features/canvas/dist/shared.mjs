@@ -14842,6 +14842,9 @@ function reviewBounds(rectangles, padding = 24) {
 }
 
 // features/canvas/shared/revision-intent-context.ts
+function seedanceSecondToken(timeMs) {
+  return `[${Math.floor(timeMs / 1e3)}s]`;
+}
 function clampUnit(value) {
   return Math.max(0, Math.min(1, value));
 }
@@ -14950,7 +14953,13 @@ function describeRevisionIntent(revisionIntent, document) {
         startMs: null,
         endMs: null
       },
-      requiresTemporalRangeClarification: annotatedTimeMs.length >= 2
+      requiresTemporalRangeClarification: annotatedTimeMs.length >= 2,
+      taskDefaults: { duration: -1, ratio: "adaptive" },
+      seedanceEdit: {
+        anchorTimeTokens: annotatedTimeMs.map(seedanceSecondToken),
+        candidateRangeToken: annotatedTimeMs.length >= 2 ? `[${Math.floor(annotatedTimeMs[0] / 1e3)}s-${Math.floor(annotatedTimeMs.at(-1) / 1e3)}s]` : null,
+        editTrigger: "[Edit the video as instructed above]"
+      }
     };
   });
   const sourceVideoAssetIds = [...new Set(videoEditContexts.map(({ sourceVideoAssetId }) => sourceVideoAssetId))];
@@ -14990,6 +14999,7 @@ function describeRevisionIntent(revisionIntent, document) {
         annotationGuideAssetId: resolveGuideAssetId(source),
         sourceVideoAssetId: source.sourceVideoAssetId ?? null,
         sourceTimeMs: source.sourceTimeMs,
+        seedanceTimeToken: source.sourceVideoAssetId && source.sourceTimeMs !== null ? seedanceSecondToken(source.sourceTimeMs) : null,
         regions
       }];
     });

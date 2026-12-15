@@ -1,14 +1,13 @@
 # renoise-plugins-official
 
-AI video production skills by Renoise — creative direction, generation, analysis, e-commerce content, and download.
+AI video production skills by Renoise — creative direction, generation, analysis, and e-commerce content.
 
 ## Skills
 
 | Skill | Description |
 |-------|-------------|
-| **Create with Renoise** (`director`) | Portable creative direction for product ads, short films, e-commerce, drama, and comedy |
-| `model-routing` | Internal task-to-model router and model-specific prompting guide |
-| `creative-direction` | Internal guide the director reads before planning an original piece: find the idea in the subject, avoid the default AI-video version, check the plan before spending |
+| **Create with Renoise** (`director`) | Portable creative direction for product ads, short films, e-commerce, drama, comedy, and code-built video |
+| `model-routing` | Internal task-to-model router and per-modality prompting guides |
 | `video-fission` | Portable controlled-variant experiments from one owner-authorized source video |
 | `video-remake` | Portable reference-video recreation with controlled character, product, brand, prop, or scene replacement |
 | `renoise-cli` | Native CLI for your own terminal, scripts, and CI, and the rn kit for local editing and checks (not a generation path in conversations) |

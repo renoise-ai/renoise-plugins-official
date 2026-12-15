@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -31,7 +31,18 @@ const removed = [
   'skills/director/commercial',
   'skills/storyboard-sheet',
   'skills/director/references/visual-dev.md',
+  'skills/creative-direction',
+  'skills/director/workflows/narrative.md',
+  'skills/director/references/creative-direction.md',
+  'skills/director/references/commercial.md',
+  'skills/director/references/prompt-craft.md',
 ];
+
+const readSkillTree = (id) => {
+  const skill = readJSON('skills/manifest.json').skills.find((entry) => entry.id === id);
+  const paths = skill.files ?? [skill.entry];
+  return paths.map((file) => readFileSync(file, 'utf8')).join('\n');
+};
 
 test('skill manifest separates portable creative methods from local execution', () => {
   const manifest = readJSON('skills/manifest.json');
@@ -41,7 +52,6 @@ test('skill manifest separates portable creative methods from local execution', 
   const byId = new Map(manifest.skills.map((skill) => [skill.id, skill]));
   assert.deepEqual([...byId.keys()].sort(), [
     'canvas',
-    'creative-direction',
     'director',
     'model-routing',
     'renoise-cli',
@@ -50,8 +60,6 @@ test('skill manifest separates portable creative methods from local execution', 
     'video-remake',
   ]);
   assert.equal(byId.get('director').runtime, 'portable');
-  assert.equal(byId.get('creative-direction').runtime, 'portable');
-  assert.deepEqual(byId.get('creative-direction').requires, []);
   assert.equal(byId.get('model-routing').runtime, 'portable');
   assert.equal(byId.get('video-fission').runtime, 'portable');
   assert.equal(byId.get('video-remake').runtime, 'portable');
@@ -151,11 +159,15 @@ test('conversations use the Renoise MCP tools; renoise-cli is for terminals, scr
   assert.match(cli, /do not fall back to the CLI/i);
   assert.match(cli, /renoise-setup\/SKILL\.md/);
   assert.doesNotMatch(cli, /## Cost Gate|--prompt-file|Managed Agent Runtime|renoise_[a-z]/);
-  assert.match(cli, /uv tool install "renoise-kit\[all\]"/, 'local editing and checks use the rn kit');
+  assert.match(cli, /MMK \(Multimedia Kit, `mmk`\)/, 'local editing prefers MMK');
+  assert.match(cli, /uv tool install "renoise-kit\[all\]"/, 'rn stays documented for legacy gap helpers');
 });
 
 test('annotation-board source-video edits keep the Seedance edit contract on the MCP tools', () => {
-  const canvas = readFileSync('skills/canvas/SKILL.md', 'utf8');
+  const canvas = [
+    readFileSync('skills/canvas/SKILL.md', 'utf8'),
+    readFileSync('skills/canvas/references/video-frame-review.md', 'utf8'),
+  ].join('\n');
   assert.match(canvas, /`duration: -1`, `ratio: "adaptive"`/);
   assert.match(canvas, /passing that exact task in `estimate_cost` `tasks`/);
   assert.doesNotMatch(canvas, /`edit: true`|hasVideoReference/);
@@ -180,7 +192,13 @@ test('annotation-board paid generation requires post-preview approval bound to t
 });
 
 test('model routing keeps only useful specialists without replacing capabilities', () => {
-  const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
+  const routingEntry = readFileSync('skills/model-routing/SKILL.md', 'utf8');
+  const routingFiles = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'model-routing').files;
+  for (const file of routingFiles.filter((p) => p !== 'skills/model-routing/SKILL.md')) {
+    const rel = file.slice('skills/model-routing/'.length);
+    assert.ok(routingEntry.includes(rel), `model-routing entry routes to ${rel}`);
+  }
+  const routing = readSkillTree('model-routing');
   for (const model of [
     'seedance-2.5-byteplus', 'seedance-2.5-flash', 'magi-2', 'happywan',
     'nano-banana-3', 'wan3.0-video',
@@ -188,11 +206,11 @@ test('model routing keeps only useful specialists without replacing capabilities
     'lyria-pro', 'seed-audio-1.5', 'grok-image', 'grok-image-quality',
     'grok-video-1.5', 'gemini-omni-flash', 'hailuo-h3', 'hailuo-h3-max', 'h3-max-turbo',
     'upscale-video-topaz-starlight-2.5', 'omnihuman-2.0', 'mureka-song-9', 'eleven-sfx-v2', 'gemini-3.8-flash-tts',
-    'flux-3-video', 'flux-3-max', 'kling-4.0', 'kling-4.0-omni', 'vidu-q4', 'eleven-dubbing-v1',
+    'flux-3-video', 'flux-3-max', 'kling-4.5-preview', 'vidu-q4', 'eleven-dubbing-v1',
     'suno-v6', 'suno-v6-cover', 'suno-v6-extend', 'suno-v6-accompaniment', 'suno-v6-replace-section',
   ]) assert.ok(routing.includes(`\`${model}\``), `${model} routing missing`);
   for (const obsolete of [
-    'seed-audio-1.0', 'eleven-tts-v4', 'wan3.0-video-prime', 'happywan-prime',
+    'seed-audio-1.0', 'eleven-tts-v4', 'wan3.0-video-prime', 'happywan-prime', 'kling-4.0', 'kling-4.0-omni',
     'seedance-2.0-byteplus', 'seedance-2.0-fast-byteplus', 'seedance-2.0-mini-byteplus',
     'gpt-image-2', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'grok-video', 'midjourney-v7', 'mj-v8.1', 'happyhorse-1.0', 'kling-3.0-omni', 'lyria-clip',
     'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
@@ -206,10 +224,15 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /Digital human:[^\n]*`wan3\.0-video`, through the `ai-avatar` skill/);
   assert.match(routing, /Outside digital humans, use `wan3\.0-video`[^\n]*only when the user asks for Wan by name/);
   assert.match(routing, /Budget 1080p video[^\n]*`magi-2`/);
-  assert.match(routing, /Single shots of 31–45 seconds[^\n]*`happywan`/);
+  assert.match(routing, /Single shots of 31–45s[^\n]*`happywan`/);
+  assert.match(routing, /Anime[^\n]*`kling-4\.5-preview`/);
+  assert.match(routing, /only[^\n]*anime[^\n]*never pick it unprompted/i);
+  assert.match(routing, /omit `audioGeneration`/i);
   assert.match(routing, /about 10 minutes before starting/);
   assert.match(routing, /never pick HappyWan Prime unless the user names it/i);
-  // A real person re-posed, re-dressed or swapped into a template goes to Nano Banana 3
+  // Nano Banana 3 is the SOTA flagship image model (up to 8K + free thinkingLevel) and handles real-person swaps
+  assert.match(routing, /Peak-quality image generation or editing[^\n]*`nano-banana-3`/);
+  assert.match(routing, /thinkingLevel[^\n]*high/);
   assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
   assert.match(routing, /Only when the user asks for OmniHuman by name/);
   // Suno returns two takes per task; source tracks must be the user's own
@@ -219,29 +242,28 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /\| Any music:[^\n]*`suno-v6`/);
   assert.match(routing, /Music guided by an image[^\n]*`lyria-pro`/);
   assert.match(routing, /Clone only the user's own voice or a voice they are authorized to use/);
-  assert.match(readFileSync('skills/director/references/commercial.md', 'utf8'), /Talking-head segments:[^\n]*`wan3\.0-video`/);
   assert.match(routing, /generic GPT Image request to GPT Image 2\.6 Sunburst/);
   assert.match(routing, /`gpt-image-2\.6-sunburst` with `outputFormat: "gif"`/);
-  assert.match(routing, /use Flare when explicitly requested/i);
+  assert.match(routing, /use Flare[\s\S]{0,30}when explicitly requested/i);
   assert.match(routing, /H3 Max[\s\S]*live image\/video\/audio reference roles/);
   assert.match(routing, /source video needs `reference_video`; `first_frame` alone is not equivalent/);
   assert.match(routing, /H3 Max Turbo supports text and first\/last-frame modes, not generic references/);
   assert.match(routing, /Live model capabilities are authoritative/);
   // model-routing only picks and prompts generation models; the generate-or-build decision lives in the director
   assert.doesNotMatch(routing, /Generate or Build/);
-  assert.match(routing, /## References and Edits/);
+  assert.match(routing, /## References, Quality, and Edits/);
 });
 
 test('prompt examples use canonical material ID tokens', () => {
-  const promptCraft = readFileSync('skills/director/references/prompt-craft.md', 'utf8');
-  const directorFiles = [
-    promptCraft,
+  const routing = readSkillTree('model-routing');
+  const checked = [
+    routing,
+    readFileSync('skills/director/SKILL.md', 'utf8'),
     readFileSync('skills/video-remake/SKILL.md', 'utf8'),
-    readFileSync('skills/director/references/commercial.md', 'utf8'),
   ].join('\n');
-  assert.match(promptCraft, /@material:101/);
-  assert.doesNotMatch(directorFiles, /@(?:Image|Video)\s*\d/i);
-  assert.doesNotMatch(directorFiles, /@[\w-]+\.(?:png|jpe?g|webp|mp4|mov)\b/i);
+  assert.match(routing, /@material:101/);
+  assert.doesNotMatch(checked, /@(?:Image|Video)\s*\d/i);
+  assert.doesNotMatch(checked, /@[\w-]+\.(?:png|jpe?g|webp|mp4|mov)\b/i);
 });
 
 test('package metadata is the manifest source of truth', () => {
@@ -357,7 +379,10 @@ test('installer runs when invoked through a symlink', () => {
 });
 
 test('setup keeps managed CLI current and still gates manual install', () => {
-  const setup = readFileSync('skills/renoise-setup/SKILL.md', 'utf8');
+  const setup = [
+    readFileSync('skills/renoise-setup/SKILL.md', 'utf8'),
+    readFileSync('skills/renoise-setup/references/native-cli.md', 'utf8'),
+  ].join('\n');
   const cli = readFileSync('skills/renoise-cli/SKILL.md', 'utf8');
   const installer = readFileSync('skills/renoise-setup/scripts/install-cli.mjs', 'utf8');
   assert.match(setup, /https:\/\/download\.renoise\.ai\/cli\/latest\.json/);
@@ -374,32 +399,43 @@ test('setup keeps managed CLI current and still gates manual install', () => {
   assert.match(installer, /needsManagedUpdate/);
 });
 
-test('director stays a thin router of craft', () => {
-  const director = readFileSync('skills/director/SKILL.md', 'utf8');
-  const narrative = readFileSync('skills/director/workflows/narrative.md', 'utf8');
-  const promptCraft = readFileSync('skills/director/references/prompt-craft.md', 'utf8');
-  const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
-  assert.ok(Buffer.byteLength(director) < 8_000, 'director entry point should stay under 8 KB');
-  for (const path of files) assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
-  for (const file of ['workflows/narrative.md', 'references/commercial.md', 'references/prompt-craft.md', 'references/code-built-video.md']) {
-    assert.ok(files.includes(`skills/director/${file}`));
-    assert.ok(director.includes(file), `director routes to ${file}`);
+test('no skill markdown file grows into a god file', () => {
+  const mdFiles = readdirSync('skills', { recursive: true })
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => join('skills', file));
+  assert.ok(mdFiles.length >= 16, 'expected skill markdown files');
+  for (const path of mdFiles) {
+    assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
   }
-  assert.match(director, /\*\*Generate or build\.\*\*[\s\S]*never ask a video model for exact text or numbers/);
+});
+
+test('director stays a thin router of platform boundaries without film-school scaffolding', () => {
+  const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
+  const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
+  assert.ok(Buffer.byteLength(director) < 4_500, 'director entry point should stay thin (< 4.5 KB)');
+  assert.ok(Buffer.byteLength(agentRouter) < 1_500, 'hosted agent router should stay ultra-thin (< 1.5 KB)');
+  assert.deepEqual(files, [
+    'skills/director/SKILL.md',
+    'skills/director/references/agent-router.md',
+    'skills/director/references/code-built-video.md',
+  ]);
+  assert.ok(director.includes('references/code-built-video.md'));
+  assert.ok(agentRouter.includes('references/code-built-video.md'));
+  assert.match(director, /## Generate or Build[\s\S]*video models distort exact text, numbers, and brand logos/);
   assert.match(director, /multiple controlled variants from one supplied source/i);
-  assert.match(director, /storyboard or shot list on its own[\s\S]*workflows\/narrative\.md/, 'plans and storyboards are part of the narrative workflow');
-  assert.match(narrative, /Character design sheet for \[NAME\]/, 'the anchors live in the narrative workflow');
-  assert.match(narrative, /## Plan Only/);
-  assert.match(promptCraft, /model-routing[\s\S]*wins/, 'the selected model\'s brief overrides generic craft');
-  assert.doesNotMatch([director, narrative, promptCraft].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
+  assert.match(director, /design-sheet material/);
+  assert.match(director, /never crop panels from a sheet as video first frames/i);
+  assert.doesNotMatch([director, agentRouter].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
 
 test('director routes controlled 3D shots to the standalone editor reference', () => {
   const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
   const guide = readFileSync('skills/director/references/code-built-video.md', 'utf8');
-  const routes = director.split('\n').filter(line => line.startsWith('|'));
   for (const engine of ['Three.js', 'Blender']) {
-    assert.ok(routes.find(row => row.includes(engine))?.includes('references/code-built-video.md'), engine);
+    assert.match(director, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
+    assert.match(agentRouter, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
     assert.ok(guide.includes(engine), engine);
   }
   // An editor can receive this file alone, without the director entry point or sibling references.
@@ -429,8 +465,8 @@ test('video fission analyzes first and generates one batch of variants on the so
   const director = readFileSync('skills/director/SKILL.md', 'utf8');
   assert.match(fission, /owner-authorized source video/i);
   assert.match(fission, /Analyze the source before deciding what varies/);
-  assert.match(fission, /request already names a usable axis[\s\S]*without asking/);
-  assert.match(fission, /Use \*\*4 outputs\*\*[\s\S]*do not ask to confirm the default/);
+  assert.match(fission, /already named a usable axis[\s\S]*without asking/);
+  assert.match(fission, /\*\*4 outputs\*\*[\s\S]*do not ask to confirm the default/);
   assert.match(fission, /one axis, or at most two/);
   assert.match(fission, /genuinely distinct hypothesis/);
   assert.match(fission, /model-routing[\s\S]*`reference_video`/, 'the model is routed, not hardcoded');

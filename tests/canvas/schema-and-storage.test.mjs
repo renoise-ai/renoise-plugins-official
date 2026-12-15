@@ -153,6 +153,12 @@ test("video-frame intents default to source-video segment edits instead of endpo
       endMs: null,
     },
     requiresTemporalRangeClarification: true,
+    taskDefaults: { duration: -1, ratio: "adaptive" },
+    seedanceEdit: {
+      anchorTimeTokens: ["[3s]", "[4s]"],
+      candidateRangeToken: "[3s-4s]",
+      editTrigger: "[Edit the video as instructed above]",
+    },
   });
 
   const singleFrame = RevisionIntentSchema.parse({
@@ -285,6 +291,7 @@ test("image annotation bindings keep the clean source separate from the hidden g
     annotationGuideAssetId: "asset_image_guide",
     sourceVideoAssetId: null,
     sourceTimeMs: null,
+    seedanceTimeToken: null,
     regions: [{
       markObjectId: "mark_image_rect",
       shape: "rect",
