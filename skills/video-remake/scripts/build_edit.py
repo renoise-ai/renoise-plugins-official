@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lay the remake out on the source's timeline as an rn edit (edit.json), then render and check it with rn.
+"""Lay the remake out on the source's timeline as an MMK project (what the Renoise app plays), then render and check it.
 
     python build_edit.py <analysis folder> results.json [--audio units|source|none] [--music bed.m4a [--beat-sync auto|on|off]]
                          [--subs auto|none|file] [--width N] [--render]
@@ -11,23 +11,24 @@ results.json maps plan items (remake/plan.json) to files, paths relative to resu
                       when the generation came out short.
   C (code part)       a video covering the part's whole span.
   P (still)           an image, moved with the zoom / pan measured on the source shot, or a video.
-  K (kept)            always the source; leave it out. Anything else missing becomes an rn placeholder card.
+  K (kept)            always the source; leave it out. Anything else missing becomes a placeholder card.
 
 Every shot is one main-track clip whose length is the source shot's, to the frame, so the cuts land where the source's
 do. Where the source does not cut (rn shots measured the transition), the edit makes its transition again between the two
-pieces: a dissolve or wipe as an overlap of its frames, a fade through black or white on each side's own frames. With
---music under a source that cut to the beat, the cuts that were on a beat move onto the music's beats. Overlay lines
-from review.json are burned as subtitles; the mix goes to -14 LUFS / -1 dBTP.
+pieces: a dissolve (MMK's cross dissolve) or wipe (the standard pack's) over its frames, a fade through black or white as
+a colour layer over each side's own frames. With --music under a source that cut to the beat, the cuts that were on a
+beat move onto the music's beats. Overlay lines from review.json become MMK text clips (mmk subtitles of overlays.ass).
 
-Writes <folder>/remake/edit.json and overlays.ass. With --render it then runs
-    rn assemble edit.json  ->  remake/out/remake.mp4   (--placeholders when pieces are missing)
-    rn qa                  ->  remake/out/qa.json
+Writes <folder>/remake/remake.mmkproj (made fresh each run; the pieces linked into its assets/), overlays.ass and cut.md
+(every clip: file, timeline span, source in point, speed, how it begins, fades). With
+--render it then runs
+    mmk export --lufs -14  ->  remake/out/remake.mp4
+    rn qa                  ->  remake/out/qa.json (frames, size and rate the cut must have)
     rn compare --cuts      ->  remake/out/compare.mp4 (source | remake), compare.jpg, compare.json
 and writes remake/out/qc.json: delivery findings, cuts the remake has where the source has none (and the reverse),
 pieces still missing, shots that play slower than generated, the transitions made again (and why any was not), and with
---music the cuts moved onto beats. With rn 0.7+, rn qa reads edit.json itself (placeholder
-cards included), and rn compare --shots adds, for every shot, where the remake begins a shot differently from the source
-(a dissolve where it cuts) and where its camera move clearly differs.
+--music the cuts moved onto beats. With rn 0.7+, rn compare --shots adds, for every shot, where the remake begins a shot
+differently from the source (a dissolve where it cuts) and where its camera move clearly differs.
 """
 from __future__ import annotations
 
@@ -257,7 +258,7 @@ def rebuild_transition(i: int, p: int, shots: dict, clip_of: dict, room_f: dict,
         if p not in kept and out_n:
             made["vf_out"] = {p: (out_n + hold_n, out_n, through)}
         if i not in kept and in_n:
-            made["vf_in"] = {i: f"fade=t=in:st=0:d={float(Fraction(in_n) / fps):.4f}:color={through}"}
+            made["vf_in"] = {i: (in_n, through)}
         if not made:
             return None  # two kept shots: the source's frames are the fade
         made["note"] = {**where, "made": f"fade through {through}", "out_frames": out_n, "hold_frames": hold_n, "in_frames": in_n,
@@ -422,7 +423,7 @@ def build(root: Path, results_path: Path, args) -> tuple[dict, dict]:
             notes["placeholders"].append(it["id"])
             label = f"{it['id']} not made yet"
             for i in it["shots"]:
-                clip_of[i] = {"src": f"missing/{it['id']}.mp4", "meta": {"label": label, "prompt": (it.get("prompt_lines") or [""])[0][:200]},
+                clip_of[i] = {"card": True, "meta": {"label": label, "prompt": (it.get("prompt_lines") or [""])[0][:200]},
                               "_room": (INF, INF), "_card": True}
             continue
         if it["kind"] == "generate":
@@ -468,7 +469,7 @@ def build(root: Path, results_path: Path, args) -> tuple[dict, dict]:
     head_f, tail_f = dict.fromkeys(order, 0), dict.fromkeys(order, 0)  # frames added before / after a shot's own
     xfade: dict[int, dict] = {}  # shot -> its main clip's transition
     overlap_f: dict[int, int] = {}  # shot -> frames it overlaps the clip before
-    vf_in: dict[int, str] = {}
+    vf_in: dict[int, tuple[int, str]] = {}  # shot -> (fade-in frames, colour)
     vf_out: dict[int, tuple[int, int, str]] = {}  # shot -> (frames before its end where the fade starts, fade frames, colour)
     for k, i in enumerate(order[1:], 1):
         rebuilt = rebuild_transition(i, order[k - 1], shots, clip_of, room_f, head_f, tail_f, overlap_f, frames, fps)
@@ -493,9 +494,7 @@ def build(root: Path, results_path: Path, args) -> tuple[dict, dict]:
         n_f = max(1, frames[i]) + head_f[i] + tail_f[i] + grow_f[i]
         d = float(Fraction(n_f) / fps)
         base = {"id": f"s{i}", "duration": round(d, 6), "meta": {"shot": i, "item": shots[i]["item"]}}
-        fade_in = vf_in.get(i)
-        fade_out = (lambda length: f"fade=t=out:st={float(Fraction(length - vf_out[i][0]) / fps):.4f}:d={float(Fraction(vf_out[i][1]) / fps):.4f}"
-                    f":color={vf_out[i][2]}") if i in vf_out else None
+        fade_in, fade_out = vf_in.get(i), vf_out.get(i)
         if "parts" in c:  # a split shot: its parts back to back, each its planned length (the last one takes what was added)
             parts = c["parts"]
             for k, (f, plen, L) in enumerate(parts, 1):
@@ -506,10 +505,10 @@ def build(root: Path, results_path: Path, args) -> tuple[dict, dict]:
                 if L < plen - 0.05:
                     part["speed"] = round(L / plen, 4)
                     notes["retimed"].append({"shot": i, "part": k, "speed": part["speed"]})
-                filters = [x for x in ((fade_in if k == 1 else None),
-                                       (fade_out(round(plen * fps)) if fade_out and k == len(parts) else None)) if x]
-                if filters:
-                    part["vf"] = ",".join(filters)
+                if fade_in and k == 1:
+                    part["fade_in"] = fade_in
+                if fade_out and k == len(parts):
+                    part["fade_out"] = fade_out
                 if k == 1 and i in xfade:
                     part["transition"] = xfade[i]
                 main.append(part)
@@ -532,24 +531,21 @@ def build(root: Path, results_path: Path, args) -> tuple[dict, dict]:
             keys = still_keys(d, size, clip_of[i]["_motion"])
             if keys:
                 c["keys"] = keys
-        filters = [x for x in (fade_in, fade_out(n_f) if fade_out else None) if x]
-        if filters:
-            c["vf"] = ",".join(filters)
+        if fade_in:
+            c["fade_in"] = fade_in
+        if fade_out:
+            c["fade_out"] = fade_out
         if i in xfade:
             c["transition"] = xfade[i]
         meta = {**base["meta"], **c.pop("meta", {})}
         main.append({**base, **c, "meta": meta})
 
-    edit: dict = {"version": 2, "output": {"width": size[0], "height": size[1], "fps": str(fps)},
-                  "tracks": [{"id": "main", "clips": main}], "audio": [],
-                  # pieces from different generations meet at every cut: a short fade keeps their sound from clicking
-                  "mix": {"lufs": -14, "true_peak": -1.0, "cut_fade": 0.03}}
+    # the cut as main-track clips back to back (a transition's clip overlaps the one before), the sound under it, the text
+    edit: dict = {"size": size, "fps": fps, "clips": main, "audio": []}
     if args.audio == "source" and src.get("has_audio"):
-        edit["audio"].append({"id": "source", "src": rel(src["path"]), "role": "music"})
+        edit["audio"].append({"id": "source", "src": rel(src["path"])})
     if args.music:
-        edit["audio"].append({"id": "music", "src": rel(Path(args.music)), "role": "music", "gain_db": args.music_db, "fade_out": 1.0})
-    if not edit["audio"]:
-        del edit["audio"]
+        edit["audio"].append({"id": "music", "src": rel(Path(args.music)), "gain_db": args.music_db, "fade_out": 1.0})
     ass = edit_dir / "overlays.ass"
     ass.unlink(missing_ok=True)
     if args.subs == "auto" and plan.get("overlays"):
@@ -558,26 +554,191 @@ def build(root: Path, results_path: Path, args) -> tuple[dict, dict]:
         ass.write_text(overlays_ass(json.loads(Path(args.subs).read_text(encoding="utf-8")), size), encoding="utf-8")
     elif args.subs not in ("auto", "none"):
         shutil.copyfile(args.subs, ass)
-    if ass.exists():
-        edit["subtitles"] = {"file": "overlays.ass"}
+    edit["subtitles"] = ass if ass.exists() else None
     return edit, notes
 
 
-def render(root: Path, edit_path: Path, notes: dict) -> dict:
+# ---------------------------------------------------------------- the MMK project
+TICKS = 120000  # MMK's timebase: ticks per second
+SILENT_DB = -80.0
+STD = "com.multimediakit.std"
+
+
+def mmk(*args: str, request: dict | None = None) -> dict:
+    r = subprocess.run(["mmk", *args], input=None if request is None else json.dumps(request), capture_output=True, text=True)
+    try:
+        out = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        out = None
+    if r.returncode != 0 or out is None:
+        sys.exit(f"✗ mmk {args[0]}: " + (r.stdout or r.stderr).strip()[-1500:])
+    return out
+
+
+def card(path: Path, size: tuple[int, int], label: str, prompt: str) -> None:
+    """A placeholder still for a piece not made yet: dark slate, what is missing and its prompt."""
+    from PIL import Image, ImageDraw
+    img = Image.new("RGB", size, (38, 42, 50))
+    d = ImageDraw.Draw(img)
+    lines = [label, *[prompt[k:k + 48] for k in range(0, min(len(prompt), 144), 48)]]
+    for k, line in enumerate(lines):
+        d.text((size[0] * 0.06, size[1] * (0.4 + 0.07 * k)), line, fill=(220, 220, 220) if k == 0 else (150, 155, 165))
+    img.save(path)
+
+
+def linear(color: str) -> list[float]:
+    c = 1.0 if color == "white" else 0.0
+    return [c, c, c, 1.0]
+
+
+def build_project(edit: dict, edit_dir: Path) -> Path:
+    """The cut as an MMK project (remake/remake.mmkproj), made fresh: each piece linked into its assets/, then one mmk-edit
+    transaction lays the clips out frame-exact, with the source's transitions (MMK's cross dissolve, the standard pack's
+    wipe), fades through black or white as a colour layer over the cut, stills moved by keyframes, sound and music, and
+    the overlay lines as MMK text clips. The Renoise app plays and changes it; mmk export renders it."""
+    W, H = edit["size"]
+    fps = edit["fps"]
+    tpf = TICKS / fps  # ticks per frame
+
+    def ticks(seconds: float) -> int:
+        return int(round(round(seconds * fps) * tpf))  # on the frame grid
+
+    project = edit_dir / "remake.mmkproj"
+    shutil.rmtree(project, ignore_errors=True)
+    mmk("new", str(project), "--width", str(W), "--height", str(H), "--fps", f"{fps.numerator}/{fps.denominator}")
+    (project / "assets").mkdir(exist_ok=True)
+    tracks = mmk("info", str(project))["tracks"]
+    video = next(t["id"] for t in tracks if t["kind"] == "video")
+    sound = next(t["id"] for t in tracks if t["kind"] == "audio")
+    assets: dict[str, dict] = {}
+
+    def asset(path: Path) -> dict:
+        key = str(path.resolve())
+        if key not in assets:
+            name = f"{len(assets) + 1:03d}-{path.name}"
+            target = project / "assets" / name
+            try:
+                os.link(path.resolve(), target)
+            except OSError:
+                shutil.copyfile(path, target)
+            assets[key] = mmk("agent", str(project), "--tool", "import_media",
+                              "--args", json.dumps({"path": f"assets/{name}", "id": f"m{len(assets) + 1}"}))["asset"]
+        return assets[key]
+
+    def cover(a: dict) -> float:
+        v = (a.get("streams") or {}).get("video") or a
+        sw, sh = (v.get("height"), v.get("width")) if v.get("rotation") in (90, 270, -90) else (v.get("width"), v.get("height"))
+        return max(W / sw, H / sh) / min(W / sw, H / sh) if sw and sh else 1.0
+
+    def keys(clip_id: str, path: str, points: list, value) -> dict:
+        return {"op": "set_keyframes", "target": {"object": clip_id, "path": path}, "time_space": "clip_local",
+                "keyframes": [{"time": int(round(t * TICKS)), "value": value(v), **({"interpolation_to_next": "linear"} if k + 1 < len(points) else {})}
+                              for k, (t, v) in enumerate(points)]}
+
+    ops: list[dict] = []
+    table = ["| clip | file (in remake/) | timeline s | source in s | speed | begins with | look |", "|-|-|-|-|-|-|-|"]
+    layers: list[tuple[float, float, str, list]] = []  # colour fades over the cut: (start s, end s, colour, opacity keys)
+    at, prev = 0.0, None
+    for c in edit["clips"]:
+        d = c["duration"]
+        head = (c.get("transition") or {}).get("duration", 0.0)  # its first frames lie under the clip before
+        start, length = at, d - head  # the clip goes where the one before ends; the overlap is its handle
+        if c.get("card"):
+            png = edit_dir / "cards" / f"{c['id']}.png"
+            png.parent.mkdir(exist_ok=True)
+            card(png, (W, H), c["meta"].get("label", ""), c["meta"].get("prompt", ""))
+            a, src_in, speed = asset(png), 0.0, 1.0
+        else:
+            a = asset(edit_dir / (c.get("image") or c["src"]))
+            speed = float(c.get("speed", 1.0))
+            src_in = 0.0 if c.get("image") else float(c.get("in", 0.0)) + head * speed
+        ops.append({"op": "insert_clip", "track": video, "id": c["id"], "at": ticks(start), "asset_ref": a["id"],
+                    "source_range": {"start": int(round(src_in * TICKS)), "end": int(round(src_in * TICKS)) + ticks(length)}})
+        if speed != 1.0:
+            scalar = Fraction(speed).limit_denominator(1000)
+            ops.append({"op": "set_linear_time_warp", "clip_id": c["id"], "scalar": {"num": scalar.numerator, "den": scalar.denominator}})
+        base = cover(a)
+        k = c.get("keys") or {}
+        if "scale" in k:
+            ops.append(keys(c["id"], "/transform/scale", k["scale"], lambda v: [base * v, base * v]))
+        elif abs(base - 1) > 1e-4:
+            ops.append({"op": "set_property", "target": {"object": c["id"], "path": "/transform/scale"}, "value": [base, base]})
+        if "left" in k or "top" in k:
+            xs, ys = k.get("left") or [[t, 0] for t, _ in k["top"]], k.get("top") or [[t, 0] for t, _ in k["left"]]
+            ops.append(keys(c["id"], "/transform/position", [(t, (x, y[1])) for (t, x), y in zip(xs, ys)],
+                            lambda v: [W / 2 + v[0], H / 2 + v[1]]))
+        if a["kind"] == "video":
+            if not c.get("audio"):
+                ops.append({"op": "set_clip_audio_speed", "clip_id": c["id"], "policy": "mute"})
+            elif speed != 1.0:
+                ops.append({"op": "set_clip_audio_speed", "clip_id": c["id"], "policy": "preserve_pitch"})
+            # ponytail: no short sound fade at the cuts (rn assemble's 30 ms cut_fade): mmk 0.8 applies volume keys in
+            # about 0.1 s steps, so it would drop out 0.1 s at every cut. Add it back when MMK ramps volume per sample.
+        if head and prev:
+            t = c["transition"]
+            definition, params = ("mmk.transition.cross_dissolve", {}) if t["type"] == "fade" else \
+                (f"{STD}.wipe", {"direction": t["type"][4:], "softness": 0.0})  # xfade's wipe edge is hard
+            ops.append({"op": "add_transition", "id": f"t_{c['id']}", "left": prev, "right": c["id"], "definition": definition,
+                        "parameters": params, "in_offset": ticks(head), "out_offset": 0})
+        end = start + length
+        what = f"card: {c['meta'].get('label', '')}" if c.get("card") else c.get("image") or c["src"]
+        begins = f"{ {'fade': 'dissolve'}.get(c['transition']['type'], c['transition']['type'])} {head:.3f} s" if head else "cut"
+        look = [x for x, on in (("keys", c.get("keys")), ("fade in", c.get("fade_in")), ("fade out", c.get("fade_out")),
+                                ("muted", a["kind"] == "video" and not c.get("audio"))) if on]
+        table.append(f"| {c['id']} | {what} | {start:.3f}–{end:.3f} | {src_in:.3f} | {speed:g} | {begins} | {', '.join(look)} |")
+        if c.get("fade_out"):  # (frames before the end where it starts, fade frames, colour): out, then held
+            before, out_n, colour = c["fade_out"]
+            s0, s1 = end - before / float(fps), end - (before - out_n) / float(fps)
+            layers.append((s0, end, colour, [(0, 0.0), (s1 - s0, 1.0), (end - s0, 1.0)]))
+        if c.get("fade_in"):
+            in_n, colour = c["fade_in"]
+            layers.append((start, start + in_n / float(fps), colour, [(0, 1.0), (in_n / float(fps), 0.0)]))
+        at, prev = end, c["id"]
+    total = at
+    if layers:
+        ops.append({"op": "add_track", "kind": "video", "id": "fades", "name": "fades"})
+    for n, (s0, s1, colour, opacity) in enumerate(layers, 1):
+        scene, length = f"scene_fade{n}", ticks(s1 - s0)
+        ops += [{"op": "create_scene", "definition": {
+                    "schema": "mmk.scene@1", "id": scene, "canvas": {"width": W, "height": H}, "duration_ticks": length, "root": "fill",
+                    "nodes": {"fill": {"type": "rect", "size": [W, H], "fill": linear(colour),
+                                       "transform": {"position": [0, 0], "anchor": [0, 0], "scale": [1, 1], "rotation": 0, "opacity": 1}}}}},
+                {"op": "insert_clip", "track": "fades", "id": f"fade{n}", "at": ticks(s0), "generator": {"kind": "mmk.scene", "target": scene},
+                 "source_range": {"start": 0, "end": length}},
+                keys(f"fade{n}", "/opacity", opacity, float)]
+    for n, item in enumerate(edit["audio"]):
+        a = asset(edit_dir / item["src"])
+        track = sound if n == 0 else f"audio{n + 1}"
+        if n:
+            ops.append({"op": "add_track", "kind": "audio", "id": track, "name": f"A{n + 1}"})
+        length = min(total, a.get("duration_ticks", ticks(total)) / TICKS)
+        ops.append({"op": "insert_clip", "track": track, "id": item["id"], "at": 0, "asset_ref": a["id"],
+                    "source_range": {"start": 0, "end": ticks(length)}})
+        gain, tail = item.get("gain_db", 0.0), min(item.get("fade_out", 0.0), length)
+        if tail:
+            ops.append(keys(item["id"], "/volume", [(0, gain), (length - tail, gain), (length, SILENT_DB)], float))
+        elif gain:
+            ops.append({"op": "set_property", "target": {"object": item["id"], "path": "/volume"}, "value": gain})
+    mmk("edit", str(project), "--request", "-", request={"api_version": "mmk-edit@1", "base_revision": mmk("info", str(project))["revision"],
+                                                       "idempotency_key": "remake-layout", "mode": "commit", "actor": "video-remake",
+                                                       "label": "Remake laid out on the source's timeline", "operations": ops})
+    (edit_dir / "cut.md").write_text("\n".join(table) + "\n", encoding="utf-8")  # the layout, for edit_video's brief
+    if edit["subtitles"]:
+        mmk("subtitles", str(project), str(edit["subtitles"]))
+    mmk("validate", str(project))
+    return project
+
+
+def render(root: Path, project: Path, notes: dict) -> dict:
     out = root / "remake" / "out"
     out.mkdir(parents=True, exist_ok=True)
     film = out / "remake.mp4"
-    cmd = ["rn", "assemble", str(edit_path), "-o", str(film)] + (["--placeholders"] if notes["placeholders"] else [])
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(["mmk", "export", str(project), str(film), "--lufs", "-14"], capture_output=True, text=True)
     if r.returncode != 0:
-        sys.exit("✗ rn assemble failed:\n" + (r.stderr or r.stdout)[-2000:])
-    # rn 0.7+ reads the edit itself, placeholder cards included, and compares the film with its source shot by shot
-    rn07 = (rn_version() or ()) >= RN_07
-    if rn07:
-        qa = rn_json("qa", str(film), "--edl", str(edit_path), *(["--placeholders"] if notes["placeholders"] else []))
-    else:  # an older rn qa --edl rejects an edit that still has placeholder sources: expectations given directly
-        e = notes["expect"]
-        qa = rn_json("qa", str(film), "--expect-frames", str(e["frames"]), "--expect-size", e["size"], "--expect-fps", e["fps"])
+        sys.exit("✗ mmk export failed:\n" + (r.stderr or r.stdout)[-2000:])
+    rn07 = (rn_version() or ()) >= RN_07  # rn compare --shots: the film against its source shot by shot
+    e = notes["expect"]
+    qa = rn_json("qa", str(film), "--expect-frames", str(e["frames"]), "--expect-size", e["size"], "--expect-fps", e["fps"])
     (out / "qa.json").write_text(json.dumps(qa, ensure_ascii=False, indent=2), encoding="utf-8")
     plan = json.loads((root / "remake" / "plan.json").read_text(encoding="utf-8"))
     cmp_ = rn_json("compare", plan["source"]["path"], str(film), "--cuts", *(["--shots"] if rn07 else []),
@@ -611,21 +772,17 @@ def main() -> None:
     ap.add_argument("--snap", type=float, default=0.4, help="snap planned cuts inside a unit to the model's cuts within this many seconds")
     ap.add_argument("--width", type=int, help="output width, only when the user asks for a resolution (default: the generated "
                     "footage's own size in the source's shape, never larger than the source; never upscale unprompted)")
-    ap.add_argument("--render", action="store_true", help="also run rn assemble, rn qa and rn compare, and write remake/out/qc.json")
+    ap.add_argument("--render", action="store_true", help="also run mmk export, rn qa and rn compare, and write remake/out/qc.json")
     args = ap.parse_args()
     root = Path(args.dir)
-    if not shutil.which("rn"):
-        sys.exit("✗ rn not found: install renoise-kit (the Renoise sandbox has it)")
+    for tool, fix in (("mmk", "Multimedia Kit (the Renoise sandbox has it)"), ("rn", "install renoise-kit (the Renoise sandbox has it)")):
+        if not shutil.which(tool):
+            sys.exit(f"✗ {tool} not found: {fix}")
     edit, notes = build(root, Path(args.results), args)
-    edit_path = root / "remake" / "edit.json"
-    edit_path.write_text(json.dumps(edit, ensure_ascii=False, indent=1), encoding="utf-8")
-    r = subprocess.run(["rn", "assemble", str(edit_path), "--dry-run"] + (["--placeholders"] if notes["placeholders"] else []),
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit(f"✗ rn rejected {edit_path}:\n" + (r.stderr or r.stdout)[-1500:])
-    print(json.dumps({"edit": str(edit_path), **notes}, ensure_ascii=False, indent=2))
+    project = build_project(edit, root / "remake")
+    print(json.dumps({"project": str(project), **notes}, ensure_ascii=False, indent=2))
     if args.render:
-        print(json.dumps(render(root, edit_path, notes), ensure_ascii=False, indent=2))
+        print(json.dumps(render(root, project, notes), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

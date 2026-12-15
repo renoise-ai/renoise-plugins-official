@@ -1,8 +1,8 @@
 ---
 name: renoise-cli
 description: >
-  The native Renoise CLI for the user's own terminal, scripts, and CI, and the rn media
-  kit for local editing and checks. This skill is local-only and is not a generation path
+  The native Renoise CLI for the user's own terminal, scripts, and CI, plus MMK (Multimedia
+  Kit) and optional rn gap helpers for local media work. This skill is local-only and is not a generation path
   in a conversation: there, every Renoise operation goes through the Renoise MCP tools.
   Use when the user asks to script Renoise, run a batch from their terminal, install or
   update the CLI, or edit and check media locally.
@@ -42,12 +42,13 @@ On Windows PowerShell, run the same `node ... install-cli.mjs --ensure`, then pr
 
 ## Local editing and checks
 
-For cutting, assembly, contact sheets, comparisons, beat and speech checks and delivery QA on the user's machine, use the rn media kit (renoise-kit), the same kit as the Renoise cloud sandbox. It runs locally and never spends credits:
+Use **MMK (Multimedia Kit, `mmk`)** first for local inspection, editing, sound, and rendering (`mmk probe`, `mmk sound`, `mmk shots`, `mmk transcribe`, `mmk frame`, `mmk agent`, `mmk export`)—it runs locally and never spends credits.
+
+Only when a workflow needs a legacy gap MMK does not cover yet (browser frame capture, OCR, delivery QA, or `video-remake`'s `rn shots` / `rn compare`), install `rn` (`renoise-kit`):
 
 ```bash
 uv tool install "renoise-kit[all]"
 rn doctor
-rn --help
 ```
 
 ## Errors

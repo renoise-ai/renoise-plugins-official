@@ -6,7 +6,7 @@ Each shot gets one route: `generate` (video units with their own source clip), `
 
 ## Environment
 
-- **Renoise sandbox (`sandbox` tool, requires `commerce.sandbox: true`):** Linux with ffmpeg, `rn` (renoise-kit ≥0.7), Python, numpy, OpenCV, Pillow. Read `~/TOOLBOX.md`, work in `~/projects/<yyyy-mm-dd>-remake-<slug>/`, and run jobs >45s (`analyze.py`, `check_units.py`, `build_edit.py --render`) in the background (`--jobs N` caps CPUs). When the host pushes background completions, continue parallel work or wait for the event; otherwise poll `.exit` every 2s (up to ~100s) and read the log tail.
+- **Renoise sandbox (`sandbox` tool, requires `commerce.sandbox: true`):** Linux with `mmk` (Multimedia Kit), ffmpeg, `rn` (≥0.7 for measurement/QA gaps), Python, numpy, OpenCV, Pillow. Read `~/TOOLBOX.md`, work in `~/projects/<yyyy-mm-dd>-remake-<slug>/`, and run jobs >45s (`analyze.py`, `check_units.py`, `build_edit.py --render`) in the background (`--jobs N` caps CPUs). When the host pushes background completions, continue parallel work or wait for the event; otherwise poll `.exit` every 2s (up to ~100s) and read the log tail.
 - **Local shell:** run `python3 <skill>/scripts/doctor.py` first. Without a shell/sandbox, use `SKILL.md`'s single-generation route.
 - Batch all keyframes in one call, all units in one call, and combine sequential shell steps to minimize round-trip wait.
 

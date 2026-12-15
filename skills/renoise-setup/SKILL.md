@@ -3,7 +3,7 @@ name: renoise-setup
 description: >
   Set up, update, or diagnose Renoise on any agent host. Use when the user asks to install,
   upgrade, configure, connect, log in, check dependencies, connect the Renoise tools, enable
-  the Renoise CLI, or fix missing RENOISE_API_KEY, ffmpeg, yt-dlp, or rn (renoise-kit).
+  the Renoise CLI, or fix missing RENOISE_API_KEY, mmk, ffmpeg, yt-dlp, or optional rn.
 metadata:
   author: renoise
   version: 1.1.0
@@ -58,7 +58,7 @@ Needed only for the annotation board, the Claude Code Credits statusLine, or the
 Detection only on macOS/Linux:
 
 ```bash
-for tool in rn ffmpeg ffprobe yt-dlp; do
+for tool in mmk ffmpeg ffprobe yt-dlp rn; do
   if command -v "$tool" >/dev/null 2>&1; then printf 'OK      %s
 ' "$tool"; else printf 'MISSING %s
 ' "$tool"; fi
@@ -68,22 +68,24 @@ done
 Windows PowerShell:
 
 ```powershell
-'rn','ffmpeg','ffprobe','yt-dlp' | ForEach-Object {
+'mmk','ffmpeg','ffprobe','yt-dlp','rn' | ForEach-Object {
   if (Get-Command $_ -ErrorAction SilentlyContinue) { "OK      $_" } else { "MISSING $_" }
 }
 ```
 
 | Tool | Enables |
 |------|---------|
-| `rn` (`renoise-kit`) | Local assembly, contact sheets, beat/speech checks, and delivery QA |
-| `ffmpeg` + `ffprobe` | Media cutting, mixing, inspection, and frame extraction |
+| `mmk` (Multimedia Kit) | Primary local inspection, timeline editing, sound, and rendering |
+| `ffmpeg` + `ffprobe` | Media conversion, mixing, inspection, and frame extraction |
 | `yt-dlp` | Downloading linked source videos |
+| `rn` (`renoise-kit`, optional) | Legacy gap helpers only (browser capture, OCR, delivery QA, remake scripts) |
 
 Offer only relevant missing tools, and install only after confirmation:
-- `rn`: `uv tool install "renoise-kit[all]"`
+- `mmk`: preinstalled in the Renoise sandbox; locally, install the Multimedia Kit SDK and add its `bin/` to `PATH`
 - macOS/Homebrew: `brew install ffmpeg yt-dlp`
 - Debian/Ubuntu: `sudo apt install ffmpeg`; current yt-dlp: `pipx install yt-dlp`
 - Windows/winget: `winget install Gyan.FFmpeg yt-dlp.yt-dlp`
+- Optional `rn` (only if needed): `uv tool install "renoise-kit[all]"`
 
 Missing optional tools do not block generation or media analysis, which run through the Renoise MCP tools.
 
@@ -95,7 +97,7 @@ Return a short readiness summary:
 Renoise tools (MCP): connected / action needed
 Generation + media analysis: ready / action needed
 Renoise CLI (board, statusLine, scripts): ready / not installed
-Local editing & downloads (rn, ffmpeg, yt-dlp): ready / limited by ...
+Local editing & downloads (mmk, ffmpeg, yt-dlp; optional rn): ready / limited by ...
 ```
 
 Apply host-specific extras only when that host exposes them (e.g. Claude Code's `/renoise:setup` statusLine wrapper).

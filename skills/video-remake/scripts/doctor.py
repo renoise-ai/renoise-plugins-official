@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Check what the remake scripts need: ffmpeg / ffprobe, rn (renoise-kit 0.7+: rn shots), Python 3.10+, numpy,
-OpenCV, Pillow. With rn 0.7+, `rn doctor` checks rn's own parts, and this lists the optional ones the remake uses.
+"""Check what the remake scripts need: ffmpeg / ffprobe, mmk (Multimedia Kit: the cut is an MMK project), rn (renoise-kit
+0.7+: rn shots), Python 3.10+, numpy, OpenCV, Pillow. With rn 0.7+, `rn doctor` checks rn's own parts, and this lists the optional ones the remake uses.
 
     python3 <skill>/scripts/doctor.py
 """
@@ -29,11 +29,9 @@ def report(good: bool, what: str, fix: str = "") -> None:
 
 report(sys.version_info >= (3, 10), f"Python {sys.version.split()[0]}", "Python 3.10 or newer")
 for tool in ("ffmpeg", "ffprobe"):
-    report(bool(shutil.which(tool)), tool, "install ffmpeg (with libass)")
-if shutil.which("ffmpeg"):
-    filters = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout
-    for f in ("ass",):  # rn burns overlay text with it
-        report(f" {f} " in filters, f"ffmpeg filter {f}", "an ffmpeg build with libass (ffmpeg 6+)")
+    report(bool(shutil.which(tool)), tool, "install ffmpeg")
+report(bool(shutil.which("mmk")), "mmk (Multimedia Kit): build_edit.py lays the cut out as an MMK project and exports it",
+       "the Renoise sandbox has it; locally, install the Multimedia Kit SDK and put its bin/ on PATH")
 rn = shutil.which("rn")
 if rn:
     v = subprocess.run([rn, "--version"], capture_output=True, text=True).stdout.split()[-1:] or ["0"]

@@ -159,7 +159,8 @@ test('conversations use the Renoise MCP tools; renoise-cli is for terminals, scr
   assert.match(cli, /do not fall back to the CLI/i);
   assert.match(cli, /renoise-setup\/SKILL\.md/);
   assert.doesNotMatch(cli, /## Cost Gate|--prompt-file|Managed Agent Runtime|renoise_[a-z]/);
-  assert.match(cli, /uv tool install "renoise-kit\[all\]"/, 'local editing and checks use the rn kit');
+  assert.match(cli, /MMK \(Multimedia Kit, `mmk`\)/, 'local editing prefers MMK');
+  assert.match(cli, /uv tool install "renoise-kit\[all\]"/, 'rn stays documented for legacy gap helpers');
 });
 
 test('annotation-board source-video edits keep the Seedance edit contract on the MCP tools', () => {

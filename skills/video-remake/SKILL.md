@@ -22,7 +22,7 @@ Analyze the source first (`analyze_media` in template/video mode; with a shell, 
 
 - **Person swap (`references/person-swap.md`):** putting the user's person into the source in place of someone in it (换脸, "put me in this video") while the scene, camera, action, other people, and text stay. Takes precedence over the routes below.
 - **Single-generation route (below; default when it fits):** the source fits one generation of a model taking `reference_video`, has one scene or a few cuts, no overlaid text/UI to rebuild, and 1–2 replaced subjects.
-- **Measured route (`references/measured.md`, then `references/measured-build.md`):** when a shell with `rn` is available (sandbox / Director Mode, or local shell passing `scripts/doctor.py`) and the source exceeds one generation, has many cuts/scenes, overlaid text/UI to rebuild, multiple subjects needing cross-shot consistency, or beat/frame-exact timing. Without such a shell, take the single-generation route and mention in one line that Director Mode remakes such sources shot by shot.
+- **Measured route (`references/measured.md`, then `references/measured-build.md`):** when a shell with `mmk` and `rn` is available (sandbox / Director Mode, or local shell passing `scripts/doctor.py`) and the source exceeds one generation, has many cuts/scenes, overlaid text/UI to rebuild, multiple subjects needing cross-shot consistency, or beat/frame-exact timing. The cut is built as an MMK project (delivered through `edit_video` where available, otherwise rendered with `mmk export`). Without such a shell, take the single-generation route and mention in one line that Director Mode remakes such sources shot by shot.
 
 ## Single-Generation Workflow
 
