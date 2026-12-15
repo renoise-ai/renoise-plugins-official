@@ -1,6 +1,6 @@
 # Person Swap (edit route of `video-remake`)
 
-Replace one (or two) people in the source video with the user's person while keeping scene, camera, action, other people, and on-screen text unchanged. Skips slot images and `{{slot_id}}` templates—goes straight into a video edit. Also read `../../model-routing/references/real-people.md`.
+Replace one (or two) people in the source video with the user's person while keeping scene, camera, action, other people, and on-screen text unchanged. Skips slot images and `{{slot_id}}` templates—goes straight into a video edit. Also load `model-routing` (`references/real-people.md`).
 
 - **Model & form:** Pick a video model whose live guidance edits a source video (`seedance-2.5-flash` at 720p by default via `model-routing`) and submit in its **edit form** so output matches source length, framing, and timing. If the source exceeds the edit length range, take the measured route with a shell or edit the part that fits and state what was left out. If instructions rule out every edit-form model, fall back to `SKILL.md`'s single-generation route.
 - **Identity:** Attach the user's own photos—clearest frontal photo first, code-cropped to head and shoulders when the face is small. Do not redraw the person with an image model first (each redraw moves the face away from the photo).
