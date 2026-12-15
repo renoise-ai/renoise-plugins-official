@@ -9,7 +9,7 @@ description: >
 user-invocable: false
 metadata:
   author: renoise
-  version: 0.16.0
+  version: 0.17.0
   category: media-generation
   tags: [model-routing, prompting, image, video, audio, portable]
 ---
