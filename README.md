@@ -147,6 +147,10 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.39.0
+
+- `model-routing` prefers Fish Audio S3 Pro for a single authorized voice reference and Drama 3 for expressive lines when available. Seed Audio 1.5 handles multiple references, sound scenes and the fallback for older servers.
+
 ### 1.38.0
 
 - `model-routing`: a real person from the user's photo keeps their face and body. A new section, Real People From a Photo, routes re-posing, re-dressing or placing that person in a new scene or template to GPT Image 2.6 (Seedream only when the person stays untouched and only the rest of the photo changes), and asks the agent to reference the photo instead of describing the face, add an identity lock with explicit anti-retouching wording, keep the body as in the photo, lead with an upright head-and-shoulders crop, render small-in-frame people at 2k, skip intermediate person images a workflow does not need, and check the face before delivering. Seedream's routing row no longer covers portraits of real people.
