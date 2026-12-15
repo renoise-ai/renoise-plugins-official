@@ -32,6 +32,10 @@ const removed = [
   'skills/storyboard-sheet',
   'skills/director/references/visual-dev.md',
   'skills/creative-direction',
+  'skills/director/workflows/narrative.md',
+  'skills/director/references/creative-direction.md',
+  'skills/director/references/commercial.md',
+  'skills/director/references/prompt-craft.md',
 ];
 
 const readSkillTree = (id) => {
@@ -235,7 +239,6 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /\| Any music:[^\n]*`suno-v6`/);
   assert.match(routing, /Music guided by an image[^\n]*`lyria-pro`/);
   assert.match(routing, /Clone only the user's own voice or a voice they are authorized to use/);
-  assert.match(readFileSync('skills/director/references/commercial.md', 'utf8'), /Talking-head segments:[^\n]*`wan3\.0-video`/);
   assert.match(routing, /generic GPT Image request to GPT Image 2\.6 Sunburst/);
   assert.match(routing, /`gpt-image-2\.6-sunburst` with `outputFormat: "gif"`/);
   assert.match(routing, /use Flare[\s\S]{0,30}when explicitly requested/i);
@@ -245,19 +248,19 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /Live model capabilities are authoritative/);
   // model-routing only picks and prompts generation models; the generate-or-build decision lives in the director
   assert.doesNotMatch(routing, /Generate or Build/);
-  assert.match(routing, /## References and Edits/);
+  assert.match(routing, /## References, Quality, and Edits/);
 });
 
 test('prompt examples use canonical material ID tokens', () => {
-  const promptCraft = readFileSync('skills/director/references/prompt-craft.md', 'utf8');
-  const directorFiles = [
-    promptCraft,
+  const routing = readSkillTree('model-routing');
+  const checked = [
+    routing,
+    readFileSync('skills/director/SKILL.md', 'utf8'),
     readFileSync('skills/video-remake/SKILL.md', 'utf8'),
-    readFileSync('skills/director/references/commercial.md', 'utf8'),
   ].join('\n');
-  assert.match(promptCraft, /@material:101/);
-  assert.doesNotMatch(directorFiles, /@(?:Image|Video)\s*\d/i);
-  assert.doesNotMatch(directorFiles, /@[\w-]+\.(?:png|jpe?g|webp|mp4|mov)\b/i);
+  assert.match(routing, /@material:101/);
+  assert.doesNotMatch(checked, /@(?:Image|Video)\s*\d/i);
+  assert.doesNotMatch(checked, /@[\w-]+\.(?:png|jpe?g|webp|mp4|mov)\b/i);
 });
 
 test('package metadata is the manifest source of truth', () => {
@@ -397,42 +400,39 @@ test('no skill markdown file grows into a god file', () => {
   const mdFiles = readdirSync('skills', { recursive: true })
     .filter((file) => file.endsWith('.md'))
     .map((file) => join('skills', file));
-  assert.ok(mdFiles.length >= 20, 'expected skill markdown files');
+  assert.ok(mdFiles.length >= 16, 'expected skill markdown files');
   for (const path of mdFiles) {
     assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
   }
 });
 
-test('director stays a thin router of craft', () => {
+test('director stays a thin router of platform boundaries without film-school scaffolding', () => {
   const director = readFileSync('skills/director/SKILL.md', 'utf8');
-  const narrative = readFileSync('skills/director/workflows/narrative.md', 'utf8');
-  const promptCraft = readFileSync('skills/director/references/prompt-craft.md', 'utf8');
-  const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
-  assert.ok(Buffer.byteLength(director) < 8_000, 'director entry point should stay under 8 KB');
-  for (const path of files) assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
   const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
-  assert.ok(files.includes('skills/director/references/agent-router.md'));
-  assert.ok(Buffer.byteLength(agentRouter) < 2_000, 'hosted agent router should stay under 2 KB');
-  for (const file of ['workflows/narrative.md', 'references/creative-direction.md', 'references/commercial.md', 'references/prompt-craft.md', 'references/code-built-video.md']) {
-    assert.ok(files.includes(`skills/director/${file}`));
-    assert.ok(director.includes(file), `director routes to ${file}`);
-    assert.ok(agentRouter.includes(file), `agent-router routes to ${file}`);
-  }
-  assert.match(director, /\*\*Generate or build\.\*\*[\s\S]*never ask a video model for exact text or numbers/);
+  const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
+  assert.ok(Buffer.byteLength(director) < 4_500, 'director entry point should stay thin (< 4.5 KB)');
+  assert.ok(Buffer.byteLength(agentRouter) < 1_500, 'hosted agent router should stay ultra-thin (< 1.5 KB)');
+  assert.deepEqual(files, [
+    'skills/director/SKILL.md',
+    'skills/director/references/agent-router.md',
+    'skills/director/references/code-built-video.md',
+  ]);
+  assert.ok(director.includes('references/code-built-video.md'));
+  assert.ok(agentRouter.includes('references/code-built-video.md'));
+  assert.match(director, /## Generate or Build[\s\S]*video models distort exact text, numbers, and brand logos/);
   assert.match(director, /multiple controlled variants from one supplied source/i);
-  assert.match(director, /storyboard or shot list on its own[\s\S]*workflows\/narrative\.md/, 'plans and storyboards are part of the narrative workflow');
-  assert.match(narrative, /Character design sheet for \[NAME\]/, 'the anchors live in the narrative workflow');
-  assert.match(narrative, /## Plan Only/);
-  assert.match(promptCraft, /model-routing[\s\S]*wins/, 'the selected model\'s brief overrides generic craft');
-  assert.doesNotMatch([director, narrative, promptCraft].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
+  assert.match(director, /design-sheet material/);
+  assert.match(director, /never crop panels from a sheet as video first frames/i);
+  assert.doesNotMatch([director, agentRouter].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
 
 test('director routes controlled 3D shots to the standalone editor reference', () => {
   const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
   const guide = readFileSync('skills/director/references/code-built-video.md', 'utf8');
-  const routes = director.split('\n').filter(line => line.startsWith('|'));
   for (const engine of ['Three.js', 'Blender']) {
-    assert.ok(routes.find(row => row.includes(engine))?.includes('references/code-built-video.md'), engine);
+    assert.match(director, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
+    assert.match(agentRouter, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
     assert.ok(guide.includes(engine), engine);
   }
   // An editor can receive this file alone, without the director entry point or sibling references.
@@ -462,8 +462,8 @@ test('video fission analyzes first and generates one batch of variants on the so
   const director = readFileSync('skills/director/SKILL.md', 'utf8');
   assert.match(fission, /owner-authorized source video/i);
   assert.match(fission, /Analyze the source before deciding what varies/);
-  assert.match(fission, /request already names a usable axis[\s\S]*without asking/);
-  assert.match(fission, /Use \*\*4 outputs\*\*[\s\S]*do not ask to confirm the default/);
+  assert.match(fission, /already named a usable axis[\s\S]*without asking/);
+  assert.match(fission, /\*\*4 outputs\*\*[\s\S]*do not ask to confirm the default/);
   assert.match(fission, /one axis, or at most two/);
   assert.match(fission, /genuinely distinct hypothesis/);
   assert.match(fission, /model-routing[\s\S]*`reference_video`/, 'the model is routed, not hardcoded');
