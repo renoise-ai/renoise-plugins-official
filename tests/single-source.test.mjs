@@ -410,9 +410,13 @@ test('director stays a thin router of craft', () => {
   const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
   assert.ok(Buffer.byteLength(director) < 8_000, 'director entry point should stay under 8 KB');
   for (const path of files) assert.ok(Buffer.byteLength(readFileSync(path, 'utf8')) < 8_000, `${path} should stay under 8 KB`);
+  const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
+  assert.ok(files.includes('skills/director/references/agent-router.md'));
+  assert.ok(Buffer.byteLength(agentRouter) < 2_000, 'hosted agent router should stay under 2 KB');
   for (const file of ['workflows/narrative.md', 'references/creative-direction.md', 'references/commercial.md', 'references/prompt-craft.md', 'references/code-built-video.md']) {
     assert.ok(files.includes(`skills/director/${file}`));
     assert.ok(director.includes(file), `director routes to ${file}`);
+    assert.ok(agentRouter.includes(file), `agent-router routes to ${file}`);
   }
   assert.match(director, /\*\*Generate or build\.\*\*[\s\S]*never ask a video model for exact text or numbers/);
   assert.match(director, /multiple controlled variants from one supplied source/i);

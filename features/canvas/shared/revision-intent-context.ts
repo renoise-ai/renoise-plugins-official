@@ -19,7 +19,19 @@ export type SourceVideoEditContext = {
     endMs: null;
   };
   requiresTemporalRangeClarification: boolean;
+  /** Precomputed source-video edit defaults so the agent passes them directly instead of deriving them from prose. */
+  taskDefaults: { duration: -1; ratio: "adaptive" };
+  /** Precomputed Seedance 2.5-only tokens (integer-second floor) and edit trigger. */
+  seedanceEdit: {
+    anchorTimeTokens: string[];
+    candidateRangeToken: string | null;
+    editTrigger: "[Edit the video as instructed above]";
+  };
 };
+
+function seedanceSecondToken(timeMs: number) {
+  return `[${Math.floor(timeMs / 1000)}s]`;
+}
 
 type NormalizedBounds = { x: number; y: number; width: number; height: number };
 
@@ -161,6 +173,14 @@ export function describeRevisionIntent(
         endMs: null,
       },
       requiresTemporalRangeClarification: annotatedTimeMs.length >= 2,
+      taskDefaults: { duration: -1 as const, ratio: "adaptive" as const },
+      seedanceEdit: {
+        anchorTimeTokens: annotatedTimeMs.map(seedanceSecondToken),
+        candidateRangeToken: annotatedTimeMs.length >= 2
+          ? `[${Math.floor(annotatedTimeMs[0] / 1000)}s-${Math.floor(annotatedTimeMs.at(-1)! / 1000)}s]`
+          : null,
+        editTrigger: "[Edit the video as instructed above]" as const,
+      },
     };
   });
   const sourceVideoAssetIds = [...new Set(videoEditContexts.map(({ sourceVideoAssetId }) => sourceVideoAssetId))];
@@ -205,6 +225,9 @@ export function describeRevisionIntent(
         annotationGuideAssetId: resolveGuideAssetId(source),
         sourceVideoAssetId: source.sourceVideoAssetId ?? null,
         sourceTimeMs: source.sourceTimeMs,
+        seedanceTimeToken: source.sourceVideoAssetId && source.sourceTimeMs !== null
+          ? seedanceSecondToken(source.sourceTimeMs)
+          : null,
         regions,
       }];
     });

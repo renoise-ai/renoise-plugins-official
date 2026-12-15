@@ -4415,7 +4415,7 @@
         "format": "esm"
       },
       "features/canvas/shared/revision-intent-context.ts": {
-        "bytes": 10866,
+        "bytes": 11951,
         "imports": [],
         "format": "esm"
       },
@@ -5384,7 +5384,7 @@
             "bytesInOutput": 16935
           },
           "features/canvas/shared/revision-intent-context.ts": {
-            "bytesInOutput": 4831
+            "bytesInOutput": 5196
           },
           "features/canvas/server/resource-uri.ts": {
             "bytesInOutput": 62
@@ -5393,7 +5393,7 @@
             "bytesInOutput": 3651
           }
         },
-        "bytes": 711044
+        "bytes": 711409
       }
     }
   },

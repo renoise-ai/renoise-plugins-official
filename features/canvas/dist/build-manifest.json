@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceTreeSha256": "2166a891e69522c325c9427a5536ab626a7d42b9b20147b21156705ade65ea8d",
-  "widgetBuildId": "2166a891e695",
+  "sourceTreeSha256": "635be6ba557ec21d76e0782051732f5ecb4bc57de3fcd379dc93d5c788cdfe68",
+  "widgetBuildId": "635be6ba557e",
   "entrypoints": [
     "server.mjs",
     "widget.html"
