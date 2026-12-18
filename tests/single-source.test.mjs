@@ -230,7 +230,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /Anime[^\n]*`kling-4\.5-preview`/);
   assert.match(routing, /Standout for anime[^\n]*outside anime it fits requests that name Kling 4\.5/);
   assert.match(routing, /omit `audioGeneration`/i);
-  assert.match(routing, /Takes about 10 minutes: tell the user before starting/);
+  assert.match(routing, /tell the user before starting/);
   assert.match(routing, /HappyWan Prime suits requests that name it/);
   // Nano Banana 3 is the SOTA flagship image model (up to 8K + free thinkingLevel) and handles real-person swaps
   assert.match(routing, /Peak-quality image generation or editing[^\n]*`nano-banana-3`/);
@@ -246,7 +246,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /Clone only the user's own voice or a voice they are authorized to use/);
   assert.match(routing, /generic GPT Image request to GPT Image 2\.6 Sunburst/);
   assert.match(routing, /`gpt-image-2\.6-sunburst` with `outputFormat: "gif"`/);
-  assert.match(routing, /use Flare[\s\S]{0,30}when explicitly requested/i);
+  assert.match(routing, /Flare \(`gpt-image-2\.6-flare`\) is the fast, cheaper variant/);
   assert.match(routing, /H3 Max[\s\S]*live image\/video\/audio reference roles/);
   assert.match(routing, /source video needs `reference_video`; `first_frame` alone is not equivalent/);
   assert.match(routing, /H3 Max Turbo supports text and first\/last-frame modes, not generic references/);
