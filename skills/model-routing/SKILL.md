@@ -9,7 +9,7 @@ description: >
 user-invocable: false
 metadata:
   author: renoise
-  version: 0.17.1
+  version: 0.18.0
   category: media-generation
   tags: [model-routing, prompting, image, video, audio, portable]
 ---
@@ -23,7 +23,7 @@ Load only the reference file for the active modality. Live model capabilities ar
 | Need | Load |
 |---|---|
 | Image generation or editing | `references/image.md` |
-| Video (primary: Seedance 2.5, MAGI-2, HappyWan, Kling 4.5, Wan 3.0, Topaz, Dubbing) | `references/video.md` |
+| Video (primary: HappyWan, Seedance 2.5, MAGI-2, Kling 4.5, Wan 3.0, Topaz, Dubbing) | `references/video.md` |
 | Video (secondary specialists: Gemini Omni, MiniMax H3, FLUX 3, Vidu Q4, OmniHuman) | `references/video-specialists.md` |
 | Music (songs, beds, covers, extends, section replacement) | `references/audio-music.md` |
 | Speech, TTS, voice cloning, sound scenes, dubbing audio, or SFX | `references/audio-speech.md` |
@@ -32,7 +32,7 @@ Load only the reference file for the active modality. Live model capabilities ar
 ## Routing Rules
 
 - **Respect named models.** Keep a model the user explicitly named (or one already presented in a plan/estimate); switch only if it cannot meet the task and the user agrees. If a named model is absent from this guide, check `list_models` or `estimate_cost` before calling it unavailable.
-- **Newest generation only.** Route only to the newest live generation of a family unless the user names an older one; omit older or dominated models. Fall back to the live `isDefault` model only when no specialist fits.
+- **Newest generation by default.** Route to the newest live generation of a family unless the user names an older one, and leave older or dominated models out of plans. The live `isDefault` model is the fallback when no specialist fits.
 - **Live contract wins.** Pass only roles and parameters the Renoise deployment exposes, even if an upstream provider supports more. A selected model's prompting profile overrides generic advice.
 
 ## References, Quality, and Edits

@@ -216,26 +216,27 @@ test('model routing keeps only useful specialists without replacing capabilities
     'grok-image', 'grok-image-quality', 'grok-video', 'grok-video-1.5',
     'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
   ]) assert.ok(!routing.includes(`\`${obsolete}\``), `${obsolete} should not be routed`);
-  assert.match(routing, /Route only to the newest live generation/);
+  assert.match(routing, /Route to the newest live generation/);
   assert.match(routing, /OmniHuman 2\.0 — the audio drives the performance/);
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
-  assert.match(routing, /does not re-time lips[\s\S]*`wan3\.0-video`/);
-  // Digital humans go to Wan 3.0; OmniHuman only when the user names it; Wan 3.0 is no longer the general budget default
-  assert.match(routing, /Digital human:[^\n]*`wan3\.0-video`, through the `ai-avatar` skill/);
-  assert.match(routing, /Outside digital humans, use `wan3\.0-video`[^\n]*only when the user asks for Wan by name/);
+  assert.match(routing, /keeps the original lip movement[^\n]*lip-sync it with `happywan`/);
+  // HappyWan is the default for digital humans and for changing a supplied video; Wan 3.0 stays for ai-avatar's flow and named requests
+  assert.match(routing, /Digital human:[^\n]*`happywan` \(default\)[^\n]*`ai-avatar` skill's `wan3\.0-video` flow/);
+  assert.match(routing, /Changing a supplied video[^\n]*`happywan` \(default\), source as `reference_video`/);
+  assert.match(routing, /\*\*Wan 3\.0:\*\* Fits the `ai-avatar` skill's Wan flow and requests that name Wan/);
   assert.match(routing, /Budget 1080p video[^\n]*`magi-2`/);
   assert.match(routing, /Single shots of 31–45s[^\n]*`happywan`/);
   assert.match(routing, /Anime[^\n]*`kling-4\.5-preview`/);
-  assert.match(routing, /only[^\n]*anime[^\n]*never pick it unprompted/i);
+  assert.match(routing, /Standout for anime[^\n]*outside anime it fits requests that name Kling 4\.5/);
   assert.match(routing, /omit `audioGeneration`/i);
-  assert.match(routing, /about 10 minutes before starting/);
-  assert.match(routing, /never pick HappyWan Prime unless the user names it/i);
+  assert.match(routing, /Takes about 10 minutes: tell the user before starting/);
+  assert.match(routing, /HappyWan Prime suits requests that name it/);
   // Nano Banana 3 is the SOTA flagship image model (up to 8K + free thinkingLevel) and handles real-person swaps
   assert.match(routing, /Peak-quality image generation or editing[^\n]*`nano-banana-3`/);
   assert.match(routing, /thinkingLevel[^\n]*high/);
   assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
-  assert.match(routing, /Only when the user asks for OmniHuman by name/);
+  assert.match(routing, /Fits requests that name OmniHuman; HappyWan is the default for digital humans/);
   // Suno returns two takes per task; source tracks must be the user's own
   assert.match(routing, /two different songs \(output 0 and output 1\)/);
   assert.match(routing, /never a released commercial song/);
