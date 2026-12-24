@@ -146,6 +146,11 @@ Primary guidance:
 
 ## Version & upgrading
 
+### 1.39.3
+
+- For expressive voiceovers and recurring characters, `model-routing` can now choose ElevenLabs TTS when the live model supports the requested voice. It keeps supplied performances intact when the user asks to play the recording.
+- For a finished talking shot, the guide first checks the dialogue and timing. Where available, Eleven Lipsync can repair the affected shot with its original audio or an approved replacement mix.
+
 ### 1.39.2
 
 - `model-routing`: video upscaling routes to Topaz Starlight 2.7 (`upscale-video-topaz-starlight-2.7`), which replaces 2.6 with the same limits, price and options. Its `sharpness` scale is softer at the same number (3 is about 2.6's 1). 2.6 and 2.5 stay callable by name and are not routed.
