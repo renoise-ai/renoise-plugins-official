@@ -33,7 +33,7 @@ Load only the reference file for the active modality. Live model capabilities ar
 
 - **Respect named models.** Keep a model the user explicitly named (or one already presented in a plan/estimate); switch only if it cannot meet the task and the user agrees. If a named model is absent from this guide, check `list_models` or `estimate_cost` before calling it unavailable.
 - **Newest generation by default.** Route to the newest live generation of a family unless the user names an older one, and leave older or dominated models out of plans. The live `isDefault` model is the fallback when no specialist fits.
-- **Copyrighted subjects.** For video with a recognizable character, celebrity or brand logo, replace Seedance with `magi-2` / `wan3.0-video` / `kling-4.5-preview`.
+- **Copyrighted subjects.** For video with a recognizable character, celebrity or brand logo, replace Seedance with `magi-2` / `wan3.0-video` / `kling-4.5-preview`; Seedance's content review often rejects these subjects.
 - **Live contract wins.** Pass only roles and parameters the Renoise deployment exposes, even if an upstream provider supports more. A selected model's prompting profile overrides generic advice.
 
 ## References, Quality, and Edits
