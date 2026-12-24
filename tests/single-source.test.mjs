@@ -426,7 +426,7 @@ test('director stays a thin router of platform boundaries without film-school sc
   assert.ok(agentRouter.includes('references/code-built-video.md'));
   assert.match(director, /## Generate or Build[\s\S]*video models distort exact text, numbers, and brand logos/);
   assert.match(director, /multiple controlled variants from one supplied source/i);
-  assert.match(director, /design-sheet material/);
+  for (const guide of [director, agentRouter]) assert.match(guide, /`renoise-character-turnaround`/);
   assert.match(director, /never crop panels from a sheet as video first frames/i);
   assert.doesNotMatch([director, agentRouter].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
