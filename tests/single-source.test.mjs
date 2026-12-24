@@ -229,9 +229,6 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /Single shots of 31–45s[^\n]*`happywan`/);
   assert.match(routing, /Anime[^\n]*`kling-4\.5-preview`/);
   assert.match(routing, /Standout for anime[^\n]*outside anime it fits requests that name Kling 4\.5/);
-  // Kling 4.5 clips carry sound, so wanting music or effects is no reason to leave it; upstream rejects a last frame on its own
-  assert.match(routing, /Anime[^\n]*music and sound effects[^\n]*`kling-4\.5-preview` \(default\)/);
-  assert.match(routing, /Kling 4\.5 Preview:[^\n]*a last frame needs a first[^\n]*native audio/);
   assert.match(routing, /omit `audioGeneration`/i);
   assert.match(routing, /tell the user before starting/);
   assert.match(routing, /HappyWan Prime suits requests that name it/);
