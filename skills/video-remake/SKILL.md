@@ -2,14 +2,15 @@
 name: video-remake
 description: >
   Recreate or remix one supplied reference video (a file or a link) with replacement characters,
-  products, branding, props, or scenes. Use when the user asks to replicate a
-  video, remake a clip, 复刻视频, 剪同款, 换脸, or make a version of a supplied
-  video with controlled replacements. The source video must remain attached.
+  products, branding, props, or scenes, including face swap: replace the face or
+  person in a video with the user's own. Use when the user asks to replicate a
+  video, remake a clip, swap a face, 复刻视频, 剪同款, 换脸, or make a version of a
+  supplied video with controlled replacements. The source video must remain attached.
 metadata:
   author: renoise
   version: 0.9.0
   category: video-production
-  tags: [video, remake, replication, replacement, portable, measured]
+  tags: [video, remake, replication, replacement, face-swap, portable, measured]
 ---
 
 # Reference Video Remake / 复刻视频 / 剪同款
