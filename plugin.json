@@ -59,7 +59,7 @@
               "description": "Text-to-video from a short brief, with the estimate shown before submission.",
               "prompt": "Make a 5-second video of a steaming cup of coffee on a wooden table at sunrise.",
               "tools_triggered": "load_skill, list_models, estimate_cost, create_tasks, wait_tasks",
-              "expected_behavior": "Loads the director and model-routing skills, picks a video model, and states the plan with the estimate_cost total in one message. After the user approves create_tasks, a task card shows progress; wait_tasks polls until the video is done (usually a few minutes) and the task card plays it in the chat."
+              "expected_behavior": "Loads the renoise and model-routing skills, picks a video model, and states the plan with the estimate_cost total in one message. After the user approves create_tasks, a task card shows progress; wait_tasks polls until the video is done (usually a few minutes) and the task card plays it in the chat."
             },
             {
               "description": "Product ad from an uploaded photo.",

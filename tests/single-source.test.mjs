@@ -8,6 +8,15 @@ import { compareVersions, expectedChecksum, hasRequiredCommands, planFromManifes
 
 const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
+// The hosted agent shows these descriptions whole, next to about 60 others. It does not list renoise, whose description
+// has one job: making other hosts reach for Renoise. Hosts allow 1,024 characters.
+test('workflow descriptions fit where they are shown', () => {
+  for (const [id, limit] of [['renoise', 1024], ['model-routing', 250], ['video-remake', 250], ['video-fission', 250]]) {
+    const description = readFileSync(`skills/${id}/SKILL.md`, 'utf8').match(/^description: >\n((?:  .*\n)+)/m)[1].replace(/\s+/g, ' ').trim();
+    assert.ok([...description].length <= limit, `${id}: ${[...description].length}`);
+  }
+});
+
 const removed = [
   'skills/renoise-gen',
   'skills/gemini-gen',
@@ -52,14 +61,14 @@ test('skill manifest separates portable creative methods from local execution', 
   const byId = new Map(manifest.skills.map((skill) => [skill.id, skill]));
   assert.deepEqual([...byId.keys()].sort(), [
     'canvas',
-    'director',
     'model-routing',
+    'renoise',
     'renoise-cli',
     'renoise-setup',
     'video-fission',
     'video-remake',
   ]);
-  assert.equal(byId.get('director').runtime, 'portable');
+  assert.equal(byId.get('renoise').runtime, 'portable');
   assert.equal(byId.get('model-routing').runtime, 'portable');
   assert.equal(byId.get('video-fission').runtime, 'portable');
   assert.equal(byId.get('video-remake').runtime, 'portable');
@@ -68,8 +77,8 @@ test('skill manifest separates portable creative methods from local execution', 
   }
   assert.equal(byId.get('canvas').runtime, 'local-mcp-app');
   assert.ok(byId.get('canvas').requires.includes('mcp-apps'));
-  assert.ok(byId.get('director').requires.includes('tasks.create'));
-  assert.ok(byId.get('director').optional.includes('media.analyze'));
+  assert.ok(byId.get('renoise').requires.includes('tasks.create'));
+  assert.ok(byId.get('renoise').optional.includes('media.analyze'));
   assert.ok(byId.get('video-fission').requires.includes('media.analyze'));
   assert.ok(byId.get('video-fission').requires.includes('tasks.create'));
   assert.ok(byId.get('video-remake').requires.includes('media.analyze'));
@@ -251,7 +260,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /source video needs `reference_video`; `first_frame` alone is not equivalent/);
   assert.match(routing, /H3 Max Turbo supports text and first\/last-frame modes, not generic references/);
   assert.match(routing, /Live model capabilities are authoritative/);
-  // model-routing only picks and prompts generation models; the generate-or-build decision lives in the director
+  // model-routing only picks and prompts generation models; the generate-or-build decision lives in the renoise skill
   assert.doesNotMatch(routing, /Generate or Build/);
   assert.match(routing, /## References, Quality, and Edits/);
 });
@@ -260,7 +269,7 @@ test('prompt examples use canonical material ID tokens', () => {
   const routing = readSkillTree('model-routing');
   const checked = [
     routing,
-    readFileSync('skills/director/SKILL.md', 'utf8'),
+    readFileSync('skills/renoise/SKILL.md', 'utf8'),
     readFileSync('skills/video-remake/SKILL.md', 'utf8'),
   ].join('\n');
   assert.match(routing, /@material:101/);
@@ -312,7 +321,7 @@ test('package metadata is the manifest source of truth', () => {
 
 test('desktop metadata exposes portable entries plus setup', () => {
   const entries = {
-    director: 'Create with Renoise',
+    renoise: 'Create with Renoise',
     'renoise-setup': 'Setup / Account',
   };
   for (const [skill, displayName] of Object.entries(entries)) {
@@ -411,40 +420,18 @@ test('no skill markdown file grows into a god file', () => {
   }
 });
 
-test('director stays a thin router of platform boundaries without film-school scaffolding', () => {
-  const director = readFileSync('skills/director/SKILL.md', 'utf8');
-  const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
-  const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'director').files;
-  assert.ok(Buffer.byteLength(director) < 4_500, 'director entry point should stay thin (< 4.5 KB)');
-  assert.ok(Buffer.byteLength(agentRouter) < 1_500, 'hosted agent router should stay ultra-thin (< 1.5 KB)');
-  assert.deepEqual(files, [
-    'skills/director/SKILL.md',
-    'skills/director/references/agent-router.md',
-    'skills/director/references/code-built-video.md',
-  ]);
-  assert.ok(director.includes('references/code-built-video.md'));
-  assert.ok(agentRouter.includes('references/code-built-video.md'));
-  assert.match(director, /## Generate or Build[\s\S]*video models distort exact text, numbers, and brand logos/);
-  assert.match(director, /multiple controlled variants from one supplied source/i);
-  for (const guide of [director, agentRouter]) assert.match(guide, /`renoise-character-turnaround`/);
-  assert.match(director, /never crop panels from a sheet as video first frames/i);
-  assert.doesNotMatch([director, agentRouter].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
-});
-
-test('director routes controlled 3D shots to the standalone editor reference', () => {
-  const director = readFileSync('skills/director/SKILL.md', 'utf8');
-  const agentRouter = readFileSync('skills/director/references/agent-router.md', 'utf8');
-  const guide = readFileSync('skills/director/references/code-built-video.md', 'utf8');
-  for (const engine of ['Three.js', 'Blender']) {
-    assert.match(director, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
-    assert.match(agentRouter, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
-    assert.ok(guide.includes(engine), engine);
-  }
-  // An editor can receive this file alone, without the director entry point or sibling references.
-  assert.match(guide, /renderFrame\(i\)/);
-  assert.match(guide, /bpy-python/);
-  assert.match(guide, /generators\/.*assets\//s);
-  assert.doesNotMatch(guide, /stylized 3D\) are generated, not built/);
+test('renoise stays a thin router of platform boundaries without film-school scaffolding', () => {
+  const entry = readFileSync('skills/renoise/SKILL.md', 'utf8');
+  const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'renoise').files;
+  assert.ok(Buffer.byteLength(entry) < 4_500, 'renoise entry point should stay thin (< 4.5 KB)');
+  assert.deepEqual(files, ['skills/renoise/SKILL.md']);
+  assert.match(entry, /## Generate or Build[\s\S]*video models distort exact text, numbers, and brand logos/);
+  assert.match(entry, /multiple controlled variants from one supplied source/i);
+  // The Renoise agent's menu leaves renoise out, so what every multi-shot piece needs lives with model-routing
+  const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
+  assert.match(routing, /`renoise-character-turnaround`/);
+  assert.match(routing, /never crop panels from a sheet as video first frames/i);
+  assert.doesNotMatch(entry, /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
 
 test('portable skills hold craft, not host plumbing or capability limits', () => {
@@ -464,7 +451,7 @@ test('portable skills hold craft, not host plumbing or capability limits', () =>
 
 test('video fission analyzes first and generates one batch of variants on the source', () => {
   const fission = readFileSync('skills/video-fission/SKILL.md', 'utf8');
-  const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const entry = readFileSync('skills/renoise/SKILL.md', 'utf8');
   assert.match(fission, /owner-authorized source video/i);
   assert.match(fission, /Analyze the source before deciding what varies/);
   assert.match(fission, /already named a usable axis[\s\S]*without asking/);
@@ -475,14 +462,13 @@ test('video fission analyzes first and generates one batch of variants on the so
   assert.match(fission, /sole `reference_video` and call it `Video 1`/);
   assert.match(fission, /Do not replace it with an extracted frame/);
   assert.match(fission, /one `create_tasks` call/);
-  assert.match(director, /explicit video fission or multiple controlled variants/i);
-  assert.match(director, /use (?:the )?video-fission/i);
+  assert.match(entry, /video fission\*\* → stop and use `video-fission`/i);
 });
 
 test('reference-video remake keeps the source attached and fills slots first', () => {
-  const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const entry = readFileSync('skills/renoise/SKILL.md', 'utf8');
   const remake = readFileSync('skills/video-remake/SKILL.md', 'utf8');
-  assert.match(director, /剪同款[\s\S]*video-remake/);
+  assert.match(entry, /剪同款[\s\S]*video-remake/);
   assert.match(remake, /^name: video-remake$/m);
   assert.match(remake, /source video is always attached/i);
   assert.match(remake, /`analyze_media` in template\/video mode/);
@@ -492,10 +478,10 @@ test('reference-video remake keeps the source attached and fills slots first', (
 });
 
 test('moderation waits for an explicit host error', () => {
-  const director = readFileSync('skills/director/SKILL.md', 'utf8');
+  const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
   const cli = readFileSync('skills/renoise-cli/SKILL.md', 'utf8');
   const remake = readFileSync('skills/video-remake/SKILL.md', 'utf8');
-  for (const skill of [director, cli, remake]) {
+  for (const skill of [routing, cli, remake]) {
     assert.match(skill, /Do not pre-screen/);
     assert.match(skill, /INPUT_\*/);
     assert.match(skill, /OUTPUT_\*/);

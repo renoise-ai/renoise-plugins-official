@@ -1,11 +1,7 @@
 ---
 name: model-routing
 description: >
-  Choose the best Renoise image, video, or audio model and write prompts for it.
-  Always use before any Renoise generation estimate or task, and when the user
-  asks for the best model, model comparison, model routing, which model to use,
-  or “用哪个模型 / 模型选择”. Use alongside the active generation workflow;
-  this Skill does not execute tasks.
+  Choose the image, video or audio model and write its prompt. Always use before any Renoise generation estimate or task, and when the user asks which model to use (用哪个模型).
 user-invocable: false
 metadata:
   author: renoise
@@ -41,6 +37,12 @@ Load only the reference file for the active modality. Live model capabilities ar
 - **Clean flawed user images before attaching.** Generation models copy defects in a reference (blur, heavy compression, color cast, watermarks, UI chrome, text overlays, tiny/cropped subjects). When the user wants the product, prop, or place kept, crop or clean it with an image model first and show the cleaned asset. For a real person's face, only crop with code (an image model redraw drifts their face; ask for a clearer photo if unrecognizable; see `references/real-people.md`). If an image only suggests a mood/look, describe it in words instead of attaching it. Never silently drop or swap a user's image—state in one sentence what you noticed and what you are using instead.
 - **Keep original anchors across iterative edits.** Pass the original identity/product reference alongside the latest edit source rather than replacing it with a transformed intermediate; when reference limits are tight, keep the original anchor.
 - **Match source ratio and live limits.** Keep source aspect ratio on edits/continuations when supported; convert or trim sources with code if they violate live format, size, or duration limits.
+
+## Consistency Across Shots
+
+- **Characters:** Text alone drifts across generated clips. For any character in 2+ shots, make one character sheet with `renoise-character-turnaround`, which decides the layout, and reuse it as `reference_image` in every shot. For a real person from a photo, follow `references/real-people.md` instead.
+- **Style:** Start every shot's prompt with the same `art style + camera language + color grade` line, verbatim.
+- **Storyboards:** A storyboard sheet is for review only—never crop panels from a sheet as video first frames; generate first frames one per shot.
 
 ## Cross-Model Prompt & Platform Realities
 
