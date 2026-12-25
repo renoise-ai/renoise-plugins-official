@@ -38,6 +38,12 @@ Load only the reference file for the active modality. Live model capabilities ar
 - **Keep original anchors across iterative edits.** Pass the original identity/product reference alongside the latest edit source rather than replacing it with a transformed intermediate; when reference limits are tight, keep the original anchor.
 - **Match source ratio and live limits.** Keep source aspect ratio on edits/continuations when supported; convert or trim sources with code if they violate live format, size, or duration limits.
 
+## Consistency Across Shots
+
+- **Characters:** Text alone drifts across generated clips. For any character in 2+ shots, make one character sheet with `renoise-character-turnaround`, which decides the layout, and reuse it as `reference_image` in every shot. For a real person from a photo, follow `references/real-people.md` instead.
+- **Style:** Start every shot's prompt with the same `art style + camera language + color grade` line, verbatim.
+- **Storyboards:** A storyboard sheet is for review only—never crop panels from a sheet as video first frames; generate first frames one per shot.
+
 ## Cross-Model Prompt & Platform Realities
 
 - **`@material:{id}` tokens:** Place each token beside what it controls, separated by space or punctuation, and repeat it whenever that subject appears (the server maps tokens to each model's syntax and drops unattached ones). Give each reference one job and say what not to copy ("the woman's face from @material:101 only; do not copy framing, background, or light").

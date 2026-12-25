@@ -1,7 +1,7 @@
 ---
 name: video-remake
 description: >
-  Remake one supplied reference video (file or link) with replaced characters, products, branding or scenes. Use for 复刻视频, 剪同款, 换脸 or "make my version of this video".
+  Remake one supplied reference video (file or link) with replaced people, pets, products, branding or scenes. Use for 复刻视频, 剪同款, 换脸, 换产品 or "make my version of this video".
 metadata:
   author: renoise
   version: 0.9.0
@@ -27,6 +27,12 @@ Analyze the source first (`analyze_media` in template/video mode; with a shell, 
 1. **Source lock:** The source video is always attached as `reference_video` alongside every slot image reference within the video model's live limits (stop and explain if no model fits; never omit the source). State in the final prompt that the source supplies timing, camera, composition, transitions, effects, pacing, and emotional beats while slot materials supply the replaced identity, product, wardrobe, or props.
 2. **Fill slots (review checkpoint):** Fill each replaceable slot in order—clearly matching user material, user-confirmed library material, or a generated slot image (never match by filename alone; apply `model-routing`'s reference quality gate—never redraw a real person's face with an image model). Generate missing slot images in one batch and show them as the review checkpoint so the user can swap or redo any slot before spending on video.
 3. **Final generation:** Replace every `{{slot_id}}` with its `@material:{id}` token. No placeholder may remain. Keep source dialogue only when wanted, with spoken lines verbatim in the target language. On revisions, keep approved slot materials and change only what changed.
+
+## What Changes and What Stays
+
+- **Only what the user names changes.** Scene, other people, action, camera, cuts, on-screen text, length, ratio and sound stay as in the source, down to the ending and one-frame flashes; read them from the source instead of asking. Keep the moment that makes the video work (the joke, reveal or contrast), not just its rhythm.
+- **A different body** (a bird becomes a person, a person becomes a dog): keep the count, positions, path, beats and contacts; take the build, limbs and surface from the new subject, and fit the motion to its anatomy. Do not also ask to keep the original size or pose; the two conflict.
+- **Check before delivery:** list every appearance of the replaced subject (back views, reflections, partial and distant shots) and compare each with the source. Redo only the shots that fail.
 
 ## Soundtrack & Copyright Rules
 

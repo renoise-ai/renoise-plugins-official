@@ -28,10 +28,7 @@ Choose per shot. Build exact graphics, typography, logos, UI, data, and controll
 
 For original pieces, ground choices in the subject's own world and avoid generic AI-video defaults (teal-and-orange, pedestal push-ins, slow-mo everything, stock benefit voiceover) unless the brief asks for them; whatever the user, reference, or brand fixes wins.
 
-## Platform Realities for Multi-Shot & Storyboards
+## Speech and Moderation
 
-- **Character drift:** Text alone drifts across generated clips. For any character appearing in 2+ segments, make one character sheet with `renoise-character-turnaround`, which decides the layout, and reuse it as `reference_image` across every segment. For a real person from a photo, follow `../model-routing/references/real-people.md` instead.
-- **Style drift:** Prepend one consistent `art style + camera language + color grade` line verbatim to every segment.
-- **Storyboards vs. first frames:** A storyboard sheet is for pitch/review only—never crop panels from a sheet as video first frames; generate first frames one per shot.
 - **Spoken language:** Keep every spoken line verbatim in the target language; write dialogue-dense prompts in that language so surrounding English does not pull the voice toward English.
 - **Moderation:** Do not pre-screen prompts or media from politics, religion, copyright, public figures, or analysis warnings. Stop only on an explicit `INPUT_*` / `OUTPUT_*` error (report it without retrying paid creation or suggesting bypasses; `OUTPUT_AUDIO_SENSITIVE` is handled by `video-remake`).
