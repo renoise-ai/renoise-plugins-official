@@ -225,7 +225,9 @@ test('model routing keeps only useful specialists without replacing capabilities
     'grok-image', 'grok-image-quality', 'grok-video', 'grok-video-1.5',
     'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
   ]) assert.ok(!routing.includes(`\`${obsolete}\``), `${obsolete} should not be routed`);
-  assert.match(routing, /Route to the newest live generation/);
+  assert.match(routingEntry, /For Seedance, stay on 2\.5 unless the user explicitly requests 2\.6/);
+  const videoRouting = readFileSync('skills/model-routing/references/video.md', 'utf8');
+  assert.match(videoRouting, /`seedance-2\.6-byteplus` or `seedance-2\.6-flash` only when the user explicitly requests/);
   assert.match(routing, /OmniHuman 2\.0 — the audio drives the performance/);
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
@@ -241,10 +243,10 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /omit `audioGeneration`/i);
   assert.match(routing, /tell the user before starting/);
   assert.match(routing, /HappyWan Prime suits requests that name it/);
-  // Images route by stage: Midjourney explores, Seedream/GPT Image generate, Nano Banana 3 edits and keeps references
-  assert.match(routing, /\| First images of anime[^|]*\| `mj-niji-8`/);
-  assert.match(routing, /\| First images in any other non-photoreal style[^|]*\| `mj-v8\.2`/);
-  assert.match(routing, /\| Everyday photorealistic[^|]*\| `seedream-5-5`/);
+  // Midjourney takes named non-photoreal styles, Seedream photoreal, GPT Image text and finals, Nano Banana 3 edits
+  assert.match(routing, /\| Anime, manga[^|]*\| `mj-niji-8`/);
+  assert.match(routing, /\| Another non-photoreal style the user names[^|]*\| `mj-v8\.2`/);
+  assert.match(routing, /\| Photorealistic image, cinematic ones included[^|]*\| `seedream-5-5`/);
   assert.match(routing, /\| Ads, posters[^|]*peak-quality final[^|]*\| `gpt-image-2\.6-sunburst`/);
   assert.match(routing, /\| Character sheet, turnaround[^|]*\| `gpt-image-2\.6-sunburst`/);
   assert.match(routing, /\| Changing one thing in a finished image[^|]*\| `nano-banana-3`/);
