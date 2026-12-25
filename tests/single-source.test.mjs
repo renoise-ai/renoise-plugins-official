@@ -422,40 +422,16 @@ test('no skill markdown file grows into a god file', () => {
 
 test('renoise stays a thin router of platform boundaries without film-school scaffolding', () => {
   const entry = readFileSync('skills/renoise/SKILL.md', 'utf8');
-  const agentRouter = readFileSync('skills/renoise/references/agent-router.md', 'utf8');
   const files = readJSON('skills/manifest.json').skills.find(({ id }) => id === 'renoise').files;
   assert.ok(Buffer.byteLength(entry) < 4_500, 'renoise entry point should stay thin (< 4.5 KB)');
-  assert.ok(Buffer.byteLength(agentRouter) < 1_500, 'hosted agent router should stay ultra-thin (< 1.5 KB)');
-  assert.deepEqual(files, [
-    'skills/renoise/SKILL.md',
-    'skills/renoise/references/agent-router.md',
-    'skills/renoise/references/code-built-video.md',
-  ]);
-  assert.ok(entry.includes('references/code-built-video.md'));
-  assert.ok(agentRouter.includes('references/code-built-video.md'));
+  assert.deepEqual(files, ['skills/renoise/SKILL.md']);
   assert.match(entry, /## Generate or Build[\s\S]*video models distort exact text, numbers, and brand logos/);
   assert.match(entry, /multiple controlled variants from one supplied source/i);
   // The Renoise agent's menu leaves renoise out, so what every multi-shot piece needs lives with model-routing
   const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
   assert.match(routing, /`renoise-character-turnaround`/);
   assert.match(routing, /never crop panels from a sheet as video first frames/i);
-  assert.doesNotMatch([entry, agentRouter].join('\n'), /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
-});
-
-test('renoise routes controlled 3D shots to the standalone editor reference', () => {
-  const entry = readFileSync('skills/renoise/SKILL.md', 'utf8');
-  const agentRouter = readFileSync('skills/renoise/references/agent-router.md', 'utf8');
-  const guide = readFileSync('skills/renoise/references/code-built-video.md', 'utf8');
-  for (const engine of ['Three.js', 'Blender']) {
-    assert.match(entry, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
-    assert.match(agentRouter, new RegExp(`${engine}[\\s\\S]*references/code-built-video\\.md`));
-    assert.ok(guide.includes(engine), engine);
-  }
-  // An editor can receive this file alone, without the renoise entry point or sibling references.
-  assert.match(guide, /renderFrame\(i\)/);
-  assert.match(guide, /bpy-python/);
-  assert.match(guide, /generators\/.*assets\//s);
-  assert.doesNotMatch(guide, /stylized 3D\) are generated, not built/);
+  assert.doesNotMatch(entry, /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
 
 test('portable skills hold craft, not host plumbing or capability limits', () => {
@@ -502,10 +478,10 @@ test('reference-video remake keeps the source attached and fills slots first', (
 });
 
 test('moderation waits for an explicit host error', () => {
-  const entry = readFileSync('skills/renoise/SKILL.md', 'utf8');
+  const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
   const cli = readFileSync('skills/renoise-cli/SKILL.md', 'utf8');
   const remake = readFileSync('skills/video-remake/SKILL.md', 'utf8');
-  for (const skill of [entry, cli, remake]) {
+  for (const skill of [routing, cli, remake]) {
     assert.match(skill, /Do not pre-screen/);
     assert.match(skill, /INPUT_\*/);
     assert.match(skill, /OUTPUT_\*/);

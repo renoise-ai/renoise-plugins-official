@@ -27,7 +27,7 @@ Own the brief, creative choices, and finished piece—whether made by generation
 - **Dedicated workflow** → read the skill index before planning; it lists one-format workflows (product ads, launch and brand films, one-take ads, explainers). When one matches, load it and follow it instead of this general guide.
 - **Editing supplied footage** → use `talking-head-editor` for a person talking to camera (剪口播, captions, B-roll), otherwise `edit_video` where available.
 - **Script, storyboard or shot list as the deliverable** → use `renoise-script-storyboard`.
-- **Code-built shots or layers** (Three.js, Blender, 3D product renders/simulations, exact text/numbers, charts, maps, UI/app demos, logo reveals, explainers, titles, end cards) → read `references/code-built-video.md`.
+- **Code-built shots or layers** (Three.js, Blender, 3D product renders/simulations, exact text/numbers, charts, maps, UI/app demos, logo reveals, explainers, titles, end cards) → build them in code, see below.
 - **Any generation** → read `../model-routing/SKILL.md` and only its active modality reference.
 
 ## Generate or Build
@@ -35,8 +35,3 @@ Own the brief, creative choices, and finished piece—whether made by generation
 Choose per shot. Build exact graphics, typography, logos, UI, data, and controllable 3D in code with the available editor, sandbox, or local shell; video models distort exact text, numbers, and brand logos. Generate performances, environments, and organic motion. If no build path exists, explain what would be lost before falling back to generation. With a shell, download a supplied video link with yt-dlp and register it as a material.
 
 For original pieces, ground choices in the subject's own world and avoid generic AI-video defaults (teal-and-orange, pedestal push-ins, slow-mo everything, stock benefit voiceover) unless the brief asks for them; whatever the user, reference, or brand fixes wins.
-
-## Speech and Moderation
-
-- **Spoken language:** Keep every spoken line verbatim in the target language; write dialogue-dense prompts in that language so surrounding English does not pull the voice toward English.
-- **Moderation:** Do not pre-screen prompts or media from politics, religion, copyright, public figures, or analysis warnings. Stop only on an explicit `INPUT_*` / `OUTPUT_*` error (report it without retrying paid creation or suggesting bypasses; `OUTPUT_AUDIO_SENSITIVE` is handled by `video-remake`).
