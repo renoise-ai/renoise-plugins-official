@@ -246,6 +246,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /\| First images in any other non-photoreal style[^|]*\| `mj-v8\.2`/);
   assert.match(routing, /\| Everyday photorealistic[^|]*\| `seedream-5-5`/);
   assert.match(routing, /\| Ads, posters[^|]*peak-quality final[^|]*\| `gpt-image-2\.6-sunburst`/);
+  assert.match(routing, /\| Character sheet, turnaround[^|]*\| `gpt-image-2\.6-sunburst`/);
   assert.match(routing, /\| Changing one thing in a finished image[^|]*\| `nano-banana-3`/);
   assert.match(routing, /thinkingLevel[^\n]*high/);
   assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
