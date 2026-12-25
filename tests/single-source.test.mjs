@@ -226,6 +226,8 @@ test('model routing keeps only useful specialists without replacing capabilities
     'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
   ]) assert.ok(!routing.includes(`\`${obsolete}\``), `${obsolete} should not be routed`);
   assert.match(routing, /Route to the newest live generation/);
+  // Seedance stays on 2.5; 2.6 is named-only
+  assert.match(routing, /Seedance is the exception: use 2\.5; 2\.6 [^\n]*only requests that name it/);
   assert.match(routing, /OmniHuman 2\.0 — the audio drives the performance/);
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
