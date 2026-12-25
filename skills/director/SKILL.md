@@ -17,7 +17,8 @@ Own the brief, creative choices, and finished piece—whether made by generation
 
 - **Multiple controlled variants from one supplied source / video fission** → stop and use `video-fission`.
 - **Reference-video remake / 复刻 / 剪同款 / 换脸** → stop and use `video-remake`.
-- **Dedicated workflow available** (e.g. `promo-video`, `ai-avatar`, `talking-head-editor` via skill search) → prefer it over this general guide.
+- **Dedicated workflow** → read the skill index before planning; it lists one-format workflows (product ads, launch and brand films, one-take ads, explainers). When one matches, load it and follow it instead of this general guide.
+- **Script, storyboard or shot list as the deliverable** → use `renoise-script-storyboard`.
 - **Code-built shots or layers** (Three.js, Blender, 3D product renders/simulations, exact text/numbers, charts, maps, UI/app demos, logo reveals, explainers, titles, end cards) → read `references/code-built-video.md`.
 - **Any generation** → read `../model-routing/SKILL.md` and only its active modality reference.
 
@@ -29,7 +30,7 @@ For original pieces, ground choices in the subject's own world and avoid generic
 
 ## Platform Realities for Multi-Shot & Storyboards
 
-- **Character drift:** Text alone drifts across generated clips. For any character appearing in 2+ segments, make one character sheet with `renoise-character-turnaround` (via skill search), which decides the layout, and reuse it as `reference_image` across every segment. For a real person from a photo, follow `../model-routing/references/real-people.md` instead.
+- **Character drift:** Text alone drifts across generated clips. For any character appearing in 2+ segments, make one character sheet with `renoise-character-turnaround`, which decides the layout, and reuse it as `reference_image` across every segment. For a real person from a photo, follow `../model-routing/references/real-people.md` instead.
 - **Style drift:** Prepend one consistent `art style + camera language + color grade` line verbatim to every segment.
 - **Storyboards vs. first frames:** A storyboard sheet is for pitch/review only—never crop panels from a sheet as video first frames; generate first frames one per shot.
 - **Spoken language:** Keep every spoken line verbatim in the target language; write dialogue-dense prompts in that language so surrounding English does not pull the voice toward English.
