@@ -11,7 +11,7 @@
   },
   "files": [
     "canvas/",
-    "director/",
+    "renoise/",
     "model-routing/",
     "renoise-cli/",
     "renoise-setup/",

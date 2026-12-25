@@ -6,7 +6,7 @@ AI video production skills by Renoise — creative direction, generation, analys
 
 | Skill | Description |
 |-------|-------------|
-| **Create with Renoise** (`director`) | Portable creative direction for product ads, short films, e-commerce, drama, comedy, and code-built video |
+| **Create with Renoise** (`renoise`, formerly `director`) | The place to start for any video, image or audio: picks the workflow and model, and builds exact text, logos and data in code |
 | `model-routing` | Internal task-to-model router and per-modality prompting guides |
 | `video-fission` | Portable controlled-variant experiments from one owner-authorized source video |
 | `video-remake` | Portable reference-video recreation with controlled character, product, brand, prop, or scene replacement |

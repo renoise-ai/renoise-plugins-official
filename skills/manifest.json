@@ -3,13 +3,13 @@
   "pluginVersion": "1.39.3",
   "skills": [
     {
-      "id": "director",
+      "id": "renoise",
       "runtime": "portable",
-      "entry": "skills/director/SKILL.md",
+      "entry": "skills/renoise/SKILL.md",
       "files": [
-        "skills/director/SKILL.md",
-        "skills/director/references/agent-router.md",
-        "skills/director/references/code-built-video.md"
+        "skills/renoise/SKILL.md",
+        "skills/renoise/references/agent-router.md",
+        "skills/renoise/references/code-built-video.md"
       ],
       "requires": [
         "models.read",

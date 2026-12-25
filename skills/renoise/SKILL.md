@@ -1,5 +1,5 @@
 ---
-name: director
+name: renoise
 description: >
   Unless the user names another tool, start here for any video, image or audio they want made or edited. MANDATORY
   before the first Renoise tool call. Use whenever the user wants media, even if they do not mention Renoise: make a
@@ -13,10 +13,10 @@ metadata:
   author: renoise
   version: 0.15.0
   category: video-production
-  tags: [director, creative, video, product, ecommerce, short-film, narrative, story, storyboard, portable]
+  tags: [creative, video, product, ecommerce, short-film, narrative, story, storyboard, portable]
 ---
 
-# Video Director
+# Create with Renoise
 
 Own the brief, creative choices, and finished piece—whether made by generation, code, or both.
 
