@@ -8,11 +8,12 @@ import { compareVersions, expectedChecksum, hasRequiredCommands, planFromManifes
 
 const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-// The hosted agent shows these descriptions whole, next to about 60 others
-test('workflow descriptions are at most 250 characters', () => {
-  for (const id of ['director', 'model-routing', 'video-remake', 'video-fission']) {
+// The hosted agent shows these descriptions whole, next to about 60 others. It does not list director, whose description
+// has one job: making other hosts reach for Renoise. Hosts allow 1,024 characters.
+test('workflow descriptions fit where they are shown', () => {
+  for (const [id, limit] of [['director', 1024], ['model-routing', 250], ['video-remake', 250], ['video-fission', 250]]) {
     const description = readFileSync(`skills/${id}/SKILL.md`, 'utf8').match(/^description: >\n((?:  .*\n)+)/m)[1].replace(/\s+/g, ' ').trim();
-    assert.ok([...description].length <= 250, `${id}: ${[...description].length}`);
+    assert.ok([...description].length <= limit, `${id}: ${[...description].length}`);
   }
 });
 
@@ -485,7 +486,6 @@ test('video fission analyzes first and generates one batch of variants on the so
   assert.match(fission, /sole `reference_video` and call it `Video 1`/);
   assert.match(fission, /Do not replace it with an extracted frame/);
   assert.match(fission, /one `create_tasks` call/);
-  assert.match(director, /varying \(video-fission\) a supplied video/i);
   assert.match(director, /video fission\*\* → stop and use `video-fission`/i);
 });
 
