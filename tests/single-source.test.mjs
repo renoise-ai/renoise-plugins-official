@@ -211,7 +211,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   for (const model of [
     'seedance-2.5-byteplus', 'seedance-2.5-flash', 'magi-2', 'happywan',
     'nano-banana-3', 'wan3.0-video',
-    'mj-v8.2', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'seedream-5-5',
+    'mj-v8.2', 'mj-niji-8', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'seedream-5-5',
     'lyria-pro', 'fish-s3-pro', 'fish-drama-3', 'seed-audio-1.5',
     'gemini-omni-flash', 'hailuo-h3', 'hailuo-h3-max', 'h3-max-turbo',
     'upscale-video-topaz-starlight-2.7', 'omnihuman-2.0', 'mureka-song-9', 'eleven-sfx-v2', 'gemini-3.8-flash-tts',
@@ -225,7 +225,9 @@ test('model routing keeps only useful specialists without replacing capabilities
     'grok-image', 'grok-image-quality', 'grok-video', 'grok-video-1.5',
     'nano-banana-2', 'nano-banana-2.1', 'nano-banana-2-lite', 'nano-banana-pro', 'seedream-5-0-lite',
   ]) assert.ok(!routing.includes(`\`${obsolete}\``), `${obsolete} should not be routed`);
-  assert.match(routing, /Route to the newest live generation/);
+  assert.match(routingEntry, /For Seedance, stay on 2\.5 unless the user explicitly requests 2\.6/);
+  const videoRouting = readFileSync('skills/model-routing/references/video.md', 'utf8');
+  assert.match(videoRouting, /`seedance-2\.6-byteplus` or `seedance-2\.6-flash` only when the user explicitly requests/);
   assert.match(routing, /OmniHuman 2\.0 — the audio drives the performance/);
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
@@ -241,8 +243,13 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /omit `audioGeneration`/i);
   assert.match(routing, /tell the user before starting/);
   assert.match(routing, /HappyWan Prime suits requests that name it/);
-  // Nano Banana 3 is the SOTA flagship image model (up to 8K + free thinkingLevel) and handles real-person swaps
-  assert.match(routing, /Peak-quality image generation or editing[^\n]*`nano-banana-3`/);
+  // Midjourney takes named non-photoreal styles, Seedream photoreal, GPT Image text and finals, Nano Banana 3 edits
+  assert.match(routing, /\| Anime, manga[^|]*\| `mj-niji-8`/);
+  assert.match(routing, /\| Another non-photoreal style the user names[^|]*\| `mj-v8\.2`/);
+  assert.match(routing, /\| Photorealistic image, cinematic ones included[^|]*\| `seedream-5-5`/);
+  assert.match(routing, /\| Ads, posters[^|]*peak-quality final[^|]*\| `gpt-image-2\.6-sunburst`/);
+  assert.match(routing, /\| Character sheet, turnaround[^|]*\| `gpt-image-2\.6-sunburst`/);
+  assert.match(routing, /\| Changing one thing in a finished image[^|]*\| `nano-banana-3`/);
   assert.match(routing, /thinkingLevel[^\n]*high/);
   assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
   assert.match(routing, /Fits requests that name OmniHuman; HappyWan is the default for digital humans/);
@@ -253,7 +260,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /\| Any music:[^\n]*`suno-v6`/);
   assert.match(routing, /Music guided by an image[^\n]*`lyria-pro`/);
   assert.match(routing, /Clone only the user's own voice or a voice they are authorized to use/);
-  assert.match(routing, /generic GPT Image request to GPT Image 2\.6 Sunburst/);
+  assert.match(routing, /`gpt-image-2\.6-sunburst`[^\n]*any generic GPT Image request/);
   assert.match(routing, /`gpt-image-2\.6-sunburst` with `outputFormat: "gif"`/);
   assert.match(routing, /Flare \(`gpt-image-2\.6-flare`\) is the fast, cheaper variant/);
   assert.match(routing, /H3 Max[\s\S]*live image\/video\/audio reference roles/);
