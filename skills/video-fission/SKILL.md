@@ -1,10 +1,7 @@
 ---
 name: video-fission
 description: >
-  Create controlled variants from one owner-authorized source video. Use when
-  the user explicitly asks for video fission, multiple video variants,
-  controlled variations, or several hypotheses from the same clip. Analyze the
-  source first, then resolve what should vary before proposing any generation.
+  Make several controlled variants of one supplied source video. Use when the user asks for video fission (视频裂变), multiple variants or A/B versions of the same clip.
 metadata:
   author: renoise
   version: 0.4.0

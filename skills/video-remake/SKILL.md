@@ -1,10 +1,7 @@
 ---
 name: video-remake
 description: >
-  Recreate or remix one supplied reference video (a file or a link) with replacement characters,
-  products, branding, props, or scenes. Use when the user asks to replicate a
-  video, remake a clip, 复刻视频, 剪同款, 换脸, or make a version of a supplied
-  video with controlled replacements. The source video must remain attached.
+  Remake one supplied reference video (file or link) with replaced characters, products, branding or scenes. Use for 复刻视频, 剪同款, 换脸 or "make my version of this video".
 metadata:
   author: renoise
   version: 0.9.0

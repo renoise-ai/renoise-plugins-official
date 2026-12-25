@@ -8,6 +8,14 @@ import { compareVersions, expectedChecksum, hasRequiredCommands, planFromManifes
 
 const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
+// The hosted agent shows these descriptions whole, next to about 60 others
+test('workflow descriptions are at most 250 characters', () => {
+  for (const id of ['director', 'model-routing', 'video-remake', 'video-fission']) {
+    const description = readFileSync(`skills/${id}/SKILL.md`, 'utf8').match(/^description: >\n((?:  .*\n)+)/m)[1].replace(/\s+/g, ' ').trim();
+    assert.ok([...description].length <= 250, `${id}: ${[...description].length}`);
+  }
+});
+
 const removed = [
   'skills/renoise-gen',
   'skills/gemini-gen',
@@ -475,8 +483,8 @@ test('video fission analyzes first and generates one batch of variants on the so
   assert.match(fission, /sole `reference_video` and call it `Video 1`/);
   assert.match(fission, /Do not replace it with an extracted frame/);
   assert.match(fission, /one `create_tasks` call/);
-  assert.match(director, /explicit video fission or multiple controlled variants/i);
-  assert.match(director, /use (?:the )?video-fission/i);
+  assert.match(director, /varying \(video-fission\) a supplied video/i);
+  assert.match(director, /video fission\*\* → stop and use `video-fission`/i);
 });
 
 test('reference-video remake keeps the source attached and fills slots first', () => {

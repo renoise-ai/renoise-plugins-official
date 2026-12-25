@@ -1,19 +1,7 @@
 ---
 name: director
 description: >
-  User-facing creative director and production orchestrator for video made by
-  generation, by code, or both. Use for product ads, UGC, brand films, drama,
-  comedy, short films, adaptations, montages, MV concepts, AI remakes, and for
-  Three.js and Blender animation, 3D product renders, simulations, motion graphics,
-  kinetic typography, explainers, data, map or UI videos, logo reveals and
-  slideshows of the user's media, such as "make a video", "generate video",
-  "TikTok product video", "做个视频", "短剧", "广告片" or "带货视频", and for
-  a script, storyboard, shot list or short-drama board, with or without the video.
-  Do NOT use for explicit video fission or multiple controlled variants from one
-  supplied source video; use video-fission. Do NOT use for recreating, remixing,
-  复刻, or 剪同款 from one supplied reference video; use video-remake. Source-free
-  variant ideation stays here. Do NOT use for downloading or editing existing
-  footage, including cutting, captioning and packaging talking-head clips (剪口播).
+  Plan and make a video from a brief, by generation, code or both: ads, UGC, drama, short films, motion graphics, 3D, explainers. Also scripts and storyboards. Not for remaking (video-remake) or varying (video-fission) a supplied video, or for editing.
 metadata:
   author: renoise
   version: 0.15.0

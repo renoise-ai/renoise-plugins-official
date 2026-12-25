@@ -1,11 +1,7 @@
 ---
 name: model-routing
 description: >
-  Choose the best Renoise image, video, or audio model and write prompts for it.
-  Always use before any Renoise generation estimate or task, and when the user
-  asks for the best model, model comparison, model routing, which model to use,
-  or “用哪个模型 / 模型选择”. Use alongside the active generation workflow;
-  this Skill does not execute tasks.
+  Choose the image, video or audio model and write its prompt. Always use before any Renoise generation estimate or task, and when the user asks which model to use (用哪个模型).
 user-invocable: false
 metadata:
   author: renoise
