@@ -12,7 +12,7 @@ metadata:
 
 # Renoise Model Routing
 
-Read the reference for the current task. Live model capabilities are authoritative. Compare `fit` in `list_models` when available, then check candidate `modes` and `guidance` for the active site and channel. Mode labels describe choices. Send only supported task fields.
+Live model capabilities are authoritative. Use the relevant guide to choose by intent. Check `list_models` for the selected model's roles, combinations and limits.
 
 ## Modality References
 
@@ -25,27 +25,14 @@ Read the reference for the current task. Live model capabilities are authoritati
 | Speech, TTS, voice cloning, sound scenes, dubbing audio, or SFX | `references/audio-speech.md` |
 | Putting a real person from a user photo into an image or video | Also load `references/real-people.md` |
 
-## Routing Rules
-
-- **Respect named models.** Keep a model the user explicitly named (or one already presented in a plan/estimate); switch only if it cannot meet the task and the user agrees. If a named model is absent from this guide, check `list_models` or `estimate_cost` before calling it unavailable.
-- **Choose by the constraint that matters.** Identify what must stay (opening frame, identity, timing, exact words or sound) and what can change. Rule out incompatible modes before comparing cost or speed. If two requirements conflict, explain the tradeoff before spending. Never silently turn an edit into a new take.
-- **Defaults.** For Seedance, stay on 2.5 unless the user explicitly requests 2.6 or 2.6 Flash. Use the live default only when no specialist fits.
+- Keep a named model or approved plan. Check live availability before ruling it out. Get agreement before switching.
+- Identify what must stay and what can change. If constraints conflict, explain the tradeoff before spending. Never silently turn an edit into a new take.
+- For Seedance, stay on 2.5 unless the user explicitly requests 2.6 or 2.6 Flash.
 
 ## References, Quality, and Edits
 
-- **Use the original first.** Inspect size, framing, readability and overlays. If the original works, attach it directly. Crop or pad a copy with code only where useful and keep the intended composition. A generative cleanup can change faces, logos or labels. Only commission a new still when that change is part of the brief. Explain any substitution.
-- **Keep the source of truth.** Use the latest approved edit as the base and compare it with the original. Attach another identity or product reference only if needed and allowed. Never mix frame and reference modes when the model forbids it.
-- **Match source ratio and live limits.** Keep source aspect ratio on edits/continuations when supported; convert or trim sources with code if they violate live format, size, or duration limits.
-
-## Consistency Across Shots
-
-- **Characters.** Reuse the approved design across shots. For a fictional character that needs new views, `renoise-character-turnaround` can supply a reusable sheet. For a real person follow `references/real-people.md`. When the original frame already contains the character, animate it directly.
-- **Style.** Reuse the chosen look, camera language and color grade. In frame mode concentrate on movement.
-- **Storyboards.** Treat a contact sheet as a plan. Never crop panels from a sheet as video first frames. Use a single approved full-resolution still for a shot that needs an opening frame.
-
-## Cross-Model Prompt & Platform Realities
-
-- **Reference tokens.** Place each attached token beside its job, e.g. “Place the bottle from @material:101 on the table in @material:102. Preserve the label and match the window light.” Keep each original ID or selected output. The server translates attached tokens into model syntax.
-- **Shot direction.** Specify real-time motion or an unbroken take when needed. Add exclusions only for an actual risk, such as subtitles covering a label or music competing with the supplied recording.
+- Use the original or last approved edit. Crop, pad or trim a copy only as needed. Redrawing can change faces, labels and framing.
+- Reuse approved designs. Use `renoise-character-turnaround` only for new views. Never crop panels from a sheet as video first frames.
+- Place each token beside its role. “Put the bottle from @material:101 on the table in @material:102. Keep the label.” Preserve selected output IDs.
 - **Speech.** Keep lines verbatim. Write dialogue-heavy prompts in the target language. Where `acceptanceCriteria` is available, give each affected shot its own source ID, role (recording, voice or timing), range and critical words. For complaints compare the affected output with its source, including the mix for a cut. If a defect recurs, change the method.
 - **Moderation:** Do not pre-screen prompts or media from politics, religion, copyright, public figures, or analysis warnings. Stop only on an explicit content-review error (`INPUT_*` / `OUTPUT_*`), report it without retrying paid creation or suggesting bypasses (`OUTPUT_AUDIO_SENSITIVE` is a soundtrack copyright match handled by `video-remake`, not a stop).

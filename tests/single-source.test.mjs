@@ -232,15 +232,10 @@ test('model routing keeps only useful specialists without replacing capabilities
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
   assert.match(routing, /keeps the original lip movement[^\n]*repair affected shots with `eleven-lipsync-v1`/);
-  // New digital-human and swap tasks go to HappyWan, including short recordings.
   assert.match(videoRouting, /Digital human:[^\n]*`happywan` \(default\)/);
   assert.match(videoRouting, /Changing a supplied video[^\n]*`happywan` \(default\), source as `reference_video`/);
-  const legacyRoutes = routing.split('\n').filter(line => line.includes('`wan3.0-video`'));
-  assert.equal(legacyRoutes.length, 1);
-  assert.match(legacyRoutes[0], /only for an explicit Wan 3.0 request or continuing an approved Wan 3.0 job/);
-  assert.match(videoRouting, /extendVideo: true/);
-  assert.match(videoRouting, /duration: -1/);
-  assert.doesNotMatch(routing, /pixel-exact|IDENTITY LOCK|60–90 word/);
+  assert.match(videoRouting, /`wan3\.0-video` only for an explicit Wan 3\.0 request or continuing an approved Wan 3\.0 job/);
+  assert.doesNotMatch(routing, /pixel-exact|IDENTITY LOCK|60–90 word|extendVideo/);
   assert.match(routing, /Budget 1080p video[^\n]*`magi-2`/);
   assert.match(routing, /Single shots of 31–45s[^\n]*`happywan`/);
   assert.match(routing, /Anime[^\n]*`kling-4\.5-preview`/);

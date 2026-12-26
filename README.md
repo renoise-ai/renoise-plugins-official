@@ -122,9 +122,7 @@ Plugin maintainers can run `npm run validate:plugin` to execute the official plu
 
 What `skills/model-routing` is based on; kept here for maintainers, so the agent does not load it with every routing decision.
 
-For current availability, parameter combinations and cost, check the live Renoise model contract and quote. A result on one benchmark does not establish the best mode for another task.
-
-The December 2026 routing update uses the [HappyWan API](https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference) and [prompt guide](https://help.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide), the [Seedance 2.5 and 2.6 guide](https://docs.byteplus.com/en/docs/modelark/seedance-2-6), [Midjourney Style Reference](https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference), [GPT Image prompting](https://developers.openai.com/api/docs/guides/image-prompting) and [Nano Banana 3 overview](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/). The [HumanCtrl-Bench study](https://arxiv.org/html/2611.36824v1) distinguishes target identity from source clothing preservation. It does not compare HappyWan or establish a universal winner for edits versus fresh takes.
+Reviewed 2026-10-13 against live Renoise model contracts. Rankings are directional and decay quickly; live capabilities and task-specific tests override them.
 
 Primary guidance:
 
