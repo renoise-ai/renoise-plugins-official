@@ -4,7 +4,7 @@ description: >
   Remake one supplied reference video (file or link) with replaced people, pets, products, branding or scenes. Use for 复刻视频, 剪同款, 换脸, 换产品 or "make my version of this video".
 metadata:
   author: renoise
-  version: 0.9.0
+  version: 0.10.0
   category: video-production
   tags: [video, remake, replication, replacement, portable, measured]
 ---
