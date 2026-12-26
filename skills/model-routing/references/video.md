@@ -1,37 +1,37 @@
 # Video Routing (Primary)
 
-Start with the user's named model or approved plan. Check live roles, parameters, limits and price before spending. Otherwise use the guide below. Use `seedance-2.6-byteplus` or `seedance-2.6-flash` only when the user explicitly requests that version and it is available. For a real person also read `references/real-people.md`. See `references/video-specialists.md` for mouth repair, Gemini Omni, MiniMax H3, FLUX, Vidu, Muse Video, PixVerse and OmniHuman.
+Keep the user's named model or approved plan. Use `seedance-2.6-byteplus` or `seedance-2.6-flash` only when the user explicitly requests that version. See `references/real-people.md` for likeness. Check `references/video-specialists.md` for mouth repair, short patches, combined opening and subject cues, image-driven ads, H3, FLUX, Vidu, PixVerse, Muse and OmniHuman.
 
-## Choose how to use the input
+## Same input, different goals
 
-- **“Make this photo speak.”** To keep this composition, use the original as `first_frame`, enable native sound where supported and quote the line. Example for HappyWan: “镜头固定。她抬眼看向镜头，微笑着说‘明天见’，然后轻轻点头。” The model chooses the voice. Skip redraws and character sheets.
-- **“Use this recording.”** For HappyWan lip-sync use `reference_image` plus `reference_audio`. This permits reframing. If both an exact opening and supplied speech matter, explain the conflict. Consider animating the original frame then aligning or repairing the mouth in the edit. A voice sample for new lines needs authorized speech generation first.
-- **“Use her in another scene.”** Give `reference_image` the identity and describe the new scene. For an exact destination check `last_frame` support and whether it requires a first frame. Check frame/reference exclusions. A reference image alone cannot guarantee either endpoint.
-- **“Borrow this move.”** Use `reference_video`, positive duration and a fixed output ratio. Name just what carries over, e.g. “Copy the camera arc from @material:101. Follow a red bicycle through a pine forest.” Expect a new take.
-- **“Change only the jacket.”** Where advertised, use one `reference_video`, `ratio: "adaptive"` and `duration: -1`. Example: “Edit @material:101. Change only the presenter's jacket to navy throughout. Keep the camera, face, hands and room.” Check the result against the original, especially cuts, text and timing. To retain exact pixels outside the change, composite the affected region in the edit.
-- **“Continue the shot.”** Only where advertised, pass `extendVideo: true`, one `reference_video`, adaptive ratio and positive duration. Specify direction, boundary motion and next action. Check if the source is included before joining. If unavailable or rejected, explain the limitation before proposing a different method.
+| What must stay | Mode | Tradeoff |
+|---|---|---|
+| This photo as the opening | `first_frame`. Direct motion and camera. For native dialogue quote the line, e.g. “她抬眼，轻声说‘明天见’。” | The model chooses the voice. |
+| This person in a different scene | `reference_image`. Describe the new scene and light. | Framing can change. Check the face after turns. |
+| This recording and speaker | HappyWan `reference_image` + `reference_audio`. Tie gestures to pauses. | Framing can change. To keep the original sound, align the recording in the edit and mute duplicate speech. |
+| An approved final pose | `last_frame`. Check whether it needs a first frame. | With both endpoints, match scale and perspective to avoid distortion. |
+| Just the gesture or camera move | Use a motion reference for a new take. “Borrow the camera arc from @material:101. Follow a red bike through a forest.” | The scene may change. Some models treat every video as an edit. |
+| The original take except one detail | Source edit. “Change only the jacket in @material:101 to navy. Keep the face, hands, camera and timing.” | The original face may survive a swap. Composite exact labels separately. |
+| The shot continuing past a boundary | Native extension where advertised. State direction and the next action. | Check what the output includes before joining. A last-frame continuation loses motion context and needs approval. |
 
 ## Choose a model
 
 | Task | Prefer | Why |
 |---|---|---|
-| Digital human: presenter, talking portrait or lip-synced song | `happywan` (default) | Choose the frame or recording route above. Up to 45s per take. Use `wan3.0-video` only for an explicit Wan 3.0 request or continuing an approved Wan 3.0 job. |
+| Digital human: presenter, talking portrait or lip-synced song | `happywan` (default) | Choose the frame or recording route above. Use `wan3.0-video` only for an explicit Wan 3.0 request or continuing an approved Wan 3.0 job. |
 | Exact new dialogue or critical names and numbers | Speech first, then picture | Check each spoken line before lip-sync. Repair existing speech via `video-specialists.md`. For ordinary dialogue, keep native sound. |
-| Changing a supplied video to replace the person or restage a performance | `happywan` (default), source as `reference_video` | For the same blocking and timing use the edit route. For stronger separation from the old face use a new take with the portrait for identity and clip for motion. Verify both. |
-| General video, local source edits, forward/backward extension, 4K, products, quiet ambience or mixed references | `seedance-2.5-byteplus` or `seedance-2.5-flash` for faster 480p–720p work | Good fit for camera motion and product details. Edit mode favors source appearance and can retain the original face. Use the full model for larger reference sets and higher resolutions. |
-| Budget 1080p video, timed multi-shot cuts or rhythm remixes | `magi-2` | Write one action per beat. Always generates sound. For silence, specific endpoints or lip-sync pick a model with those controls. |
-| Anime / 2D cel animation | `kling-4.5-preview` | Standout for anime (3–45s, 480p/1080p); outside anime it fits requests that name Kling 4.5. Takes text or first/last frames; multi-ref anime continuity, lip-sync and edits suit HappyWan or Seedance 2.5. |
+| Changing a supplied video to replace the person or restage a performance | `happywan` (default), source as `reference_video` | Edit for timing. For likeness, restage with the portrait for identity and the clip for motion. |
+| General video, products, local edits or mixed references | `seedance-2.5-byteplus` or `seedance-2.5-flash` for smaller, faster jobs | Continuous camera motion and product detail. Can merge scripted cuts. Use the full model for larger reference sets. |
+| Budget 1080p video, timed multi-shot cuts or rhythm remixes | `magi-2` | Write one action per beat. Unsuitable for silence or an exact opening. |
+| Anime / 2D cel animation | `kling-4.5-preview` | Standout for anime. Describe key poses, holds and follow-through. For work outside anime it fits requests that name Kling 4.5. |
 | Single shots of 31–45s, expressive acting, hand/object interactions, restaging or style transfer | `happywan` | Anchor long takes with a frame or consistent references. State where handled props end up. HappyWan Prime suits requests that name it. |
-| Translate a video's speech into another language (same picture/music/SFX) | `eleven-dubbing-v1` | Dubs 1–300s into same-length mp4; keeps the original lip movement. For visible speech, check the dub first and repair affected shots with `eleven-lipsync-v1` when available. |
-| Upscale an existing video without changing content | `upscale-video-topaz-starlight-2.7` | Dedicated upscaler (replaces 2.6): 1080p/4K from 1–150s source, optional sharpness and 30/60 fps interpolation. |
+| Translate a video's speech into another language (same picture/music/SFX) | `eleven-dubbing-v1` | Translates the soundtrack and keeps the original lip movement. For visible speech, check the dub first and repair affected shots with `eleven-lipsync-v1` when available. |
+| Upscale an existing video without changing content | `upscale-video-topaz-starlight-2.7` | Preserve the take. Add interpolation only for smoother motion. |
 
-## Provider Quirks & Prompt Formats
+## Exceptions that affect the choice
 
-- **Seedance 2.5 and named 2.6.** Identify each reference, then write non-overlapping beats with camera and continuity notes. For extension specify the output duration and explicitly request forward or backward extension, e.g. “向后延长 @material:101，保持向右平移，跟随自行车进入隧道。” Check source overlap and sound at the join. On 2.6 the source video seconds also count toward cost.
-- **MAGI-2.** Use material names in plain language. Omit `audioGeneration`. Reference audio needs a visual reference. An opening still as `reference_image` is a suggestion only. Check combined video/audio limits before attaching.
-- **Kling 4.5 Preview:** Anime specialist (3–45s, 480p/1080p; pass `1080p` explicitly when needed since omitted resolution defaults to 480p). Modes: T2V, `first_frame`, or `first_frame` + `last_frame`; it takes no `reference_image` / `reference_video` / `reference_audio`. Omit ratio in frame mode and always omit `audioGeneration`.
-- **Recorded speech or song.** Reference audio drives lip-sync but the model can change the sound. If the user wants the recording itself, carry its ID and ranges into the edit, align it to the picture and mute the generated duplicate. If lines are missing, agree on the script or obtain the missing recording before spending. A voice sample for new words is a different request.
-- **HappyWan.** Slow (often 5–10 minutes for a short take, longer at 45s), so tell the user before starting. Frame mode (first, first and last, or last alone) omits ratio and excludes all references. In reference mode, name what each input controls. For silence turn audio off. Check levels in the cut. Source video and output seconds are billed.
-- **HappyWan extension.** Only the video can be attached. One direction returns just the new segment. For 5 more seconds after an 8s shot, request 5s and append to the original. Extending both ends returns the full clip, so include the original length in duration and skip the extra join.
-- **Topaz Starlight 2.7:** No creative prompt; pass only `reference_video` and omit `duration` (billed per source frame). Optional `sharpness` 1–5 (default 5; 3 is already as soft as 2.6's 1) and `outputFps` 30/60 (at or above the source rate; within ~2 fps counts as same rate). `upscale-video-topaz-starlight-2.6` and `upscale-video-topaz-starlight-2.5` stay for API compatibility; 2.7 replaces them.
-- **ElevenLabs Dubbing:** Pass `reference_video` and only the target language code as the prompt (from live `targetLanguages`, e.g. `es`, `ja`, `zh`); omit duration, ratio, and resolution. One language per task; authorized video only.
+- **HappyWan** can be slow, so tell the user before starting. For an edit, `duration: -1` applies only if advertised. For native continuation use `extendVideo: true` only where advertised. One-direction extension returns the added segment. Extending both ends returns the full clip.
+- **Seedance** works well with continuous action and non-overlapping beats. Use a fixed ratio and positive duration to borrow movement. For an edit, follow the selected channel's instructions. Do not promise native extension.
+- **MAGI-2** follows beat lists. Describe each input in words. It always adds sound, so omit `audioGeneration`. An image suggests a composition and cannot pin the first frame.
+- **Topaz** takes a source video and an empty prompt. Check fine edges and moving faces.
+- **Dubbing** takes only the target language code as the prompt. Check names, numbers and speaker assignment before lip repair.

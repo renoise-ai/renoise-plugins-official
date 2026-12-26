@@ -12,7 +12,7 @@ metadata:
 
 # Renoise Model Routing
 
-Load only the reference file for the active modality. Live model capabilities are authoritative (`list_models`) for availability, roles, combinations, limits, durations, ratios, resolutions, and audio controls; this guide holds task-fit routing and provider quirks.
+Read the reference for the current task. Live model capabilities are authoritative. Compare `fit` in `list_models` when available, then check candidate `modes` and `guidance` for the active site and channel. Mode labels describe choices. Send only supported task fields.
 
 ## Modality References
 
@@ -28,9 +28,8 @@ Load only the reference file for the active modality. Live model capabilities ar
 ## Routing Rules
 
 - **Respect named models.** Keep a model the user explicitly named (or one already presented in a plan/estimate); switch only if it cannot meet the task and the user agrees. If a named model is absent from this guide, check `list_models` or `estimate_cost` before calling it unavailable.
-- **Family defaults.** Match the requested outcome and input roles first. Among compatible options honor the product defaults, turnaround and budget. HappyWan is the current choice for digital humans and person swaps. Keep Wan 3.0 only when explicitly named or continuing an approved Wan 3.0 job. For Seedance, stay on 2.5 unless the user explicitly requests 2.6 or 2.6 Flash. The live `isDefault` model is the fallback when no specialist fits.
-- **Check compatibility before price.** A lower quote is useful only if it keeps the requested frame, voice, duration and edit mode. Explain any conflicting requirements before spending.
-- **Live contract wins.** Pass only roles and parameters the Renoise deployment exposes, even if an upstream provider supports more. A selected model's prompting profile overrides generic advice.
+- **Choose by the constraint that matters.** Identify what must stay (opening frame, identity, timing, exact words or sound) and what can change. Rule out incompatible modes before comparing cost or speed. If two requirements conflict, explain the tradeoff before spending. Never silently turn an edit into a new take.
+- **Defaults.** For Seedance, stay on 2.5 unless the user explicitly requests 2.6 or 2.6 Flash. Use the live default only when no specialist fits.
 
 ## References, Quality, and Edits
 
@@ -47,7 +46,6 @@ Load only the reference file for the active modality. Live model capabilities ar
 ## Cross-Model Prompt & Platform Realities
 
 - **Reference tokens.** Place each attached token beside its job, e.g. “Place the bottle from @material:101 on the table in @material:102. Preserve the label and match the window light.” Keep each original ID or selected output. The server translates attached tokens into model syntax.
-- **Cuts, speed, and first frames:** Many video models cut on their own—write `single continuous shot, no cuts` for one unbroken take. Soft words (`slowly`, `glides`) pull toward slow motion; specify `real-time motion` when speed matters. From a first frame, describe only what moves and how the camera moves.
-- **Unwanted music, subtitles, and negative lists:** Video models often add music and subtitles unasked—add `no background music` for clips that will be edited, and `no subtitles` for dialogue. Positive framing works better than negative lists (which can error or summon named objects); keep exclusions targeted to subtitles, background music, or style drift.
+- **Shot direction.** Specify real-time motion or an unbroken take when needed. Add exclusions only for an actual risk, such as subtitles covering a label or music competing with the supplied recording.
 - **Speech.** Keep lines verbatim. Write dialogue-heavy prompts in the target language. Where `acceptanceCriteria` is available, give each affected shot its own source ID, role (recording, voice or timing), range and critical words. For complaints compare the affected output with its source, including the mix for a cut. If a defect recurs, change the method.
 - **Moderation:** Do not pre-screen prompts or media from politics, religion, copyright, public figures, or analysis warnings. Stop only on an explicit content-review error (`INPUT_*` / `OUTPUT_*`), report it without retrying paid creation or suggesting bypasses (`OUTPUT_AUDIO_SENSITIVE` is a soundtrack copyright match handled by `video-remake`, not a stop).
