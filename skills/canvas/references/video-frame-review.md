@@ -13,7 +13,7 @@ An extracted frame with `sourceVideoAssetId`, `sourceVideoSha256`, and `sourceTi
 
 ## Upload, Task Contract, and Seedance Time Adapter
 
-- Pick a live model accepting the authoritative source video; if none exists, stop and explain instead of substituting endpoint-frame generation.
+- Choose a model that explicitly supports source editing with the precomputed task defaults. A model accepting only motion references cannot do this. If none exists, stop and explain instead of substituting endpoint-frame generation.
 - Upload the source video as `reference_video` (`scope: "user"`) and each annotation guide as `reference_image` (`scope: "mask"`) when the model takes extra image refs, stating that visible marks are location instructions that must not appear in the output. Preserve reference order.
 - Pass the precomputed `videoEditContexts[].taskDefaults` (`duration: -1`, `ratio: "adaptive"`), the resolution, and `references` `[{ source: reference_video }, { annotated frame: reference_image }]`—estimate by passing that exact task in `estimate_cost` `tasks` (source length sets the price), then create with `create_tasks` using the task `estimate_cost` returned.
 - **Seedance edit trigger:** append `videoEditContexts[].seedanceEdit.editTrigger` (`[Edit the video as instructed above]`) at the end of the final prompt unless already present (the source-video edit trigger paired with `duration: -1`; do not append it to forward/backward extension or ordinary reference generation prompts).

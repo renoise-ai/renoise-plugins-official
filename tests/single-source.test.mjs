@@ -232,10 +232,10 @@ test('model routing keeps only useful specialists without replacing capabilities
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
   assert.match(routing, /keeps the original lip movement[^\n]*repair affected shots with `eleven-lipsync-v1`/);
-  // HappyWan is the default for digital humans and for changing a supplied video; Wan 3.0 stays for ai-avatar's flow and named requests
-  assert.match(routing, /Digital human:[^\n]*`happywan` \(default\)[^\n]*`ai-avatar` skill's `wan3\.0-video` flow/);
-  assert.match(routing, /Changing a supplied video[^\n]*`happywan` \(default\), source as `reference_video`/);
-  assert.match(routing, /\*\*Wan 3\.0:\*\* Fits the `ai-avatar` skill's Wan flow and requests that name Wan/);
+  assert.match(videoRouting, /Digital human:[^\n]*`happywan` \(default\)/);
+  assert.match(videoRouting, /Changing a supplied video[^\n]*`happywan` \(default\), source as `reference_video`/);
+  assert.match(videoRouting, /`wan3\.0-video` only for an explicit Wan 3\.0 request or continuing an approved Wan 3\.0 job/);
+  assert.doesNotMatch(routing, /pixel-exact|IDENTITY LOCK|60–90 word|extendVideo/);
   assert.match(routing, /Budget 1080p video[^\n]*`magi-2`/);
   assert.match(routing, /Single shots of 31–45s[^\n]*`happywan`/);
   assert.match(routing, /Anime[^\n]*`kling-4\.5-preview`/);
@@ -266,7 +266,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /H3 Max[\s\S]*live image\/video\/audio reference roles/);
   assert.match(routing, /source video needs `reference_video`; `first_frame` alone is not equivalent/);
   assert.match(routing, /H3 Max Turbo supports text and first\/last-frame modes, not generic references/);
-  assert.match(routing, /Live model capabilities are authoritative/);
+  assert.match(routingEntry, /Live model capabilities are authoritative.*Submit the live ID and show only the site's display name/);
   // model-routing only picks and prompts generation models; the generate-or-build decision lives in the renoise skill
   assert.doesNotMatch(routing, /Generate or Build/);
   assert.match(routing, /## References, Quality, and Edits/);
