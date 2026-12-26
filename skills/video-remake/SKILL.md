@@ -25,7 +25,7 @@ Analyze the source first (`analyze_media` in template/video mode; with a shell, 
 ## Single-Generation Workflow
 
 1. **Source lock:** The source video is always attached as `reference_video` alongside every slot image reference within the video model's live limits (stop and explain if no model fits; never omit the source). State in the final prompt that the source supplies timing, camera, composition, transitions, effects, pacing, and emotional beats while slot materials supply the replaced identity, product, wardrobe, or props.
-2. **Fill slots (review checkpoint):** Fill each replaceable slot in order—clearly matching user material, user-confirmed library material, or a generated slot image (never match by filename alone; apply `model-routing`'s reference quality gate—never redraw a real person's face with an image model). Generate missing slot images in one batch and show them as the review checkpoint so the user can swap or redo any slot before spending on video.
+2. **Fill slots (review checkpoint):** Match slots visually to user files or confirmed library assets. For a real person keep the original portrait for identity. Follow `model-routing` for new poses or scenes. Generate missing slot images in one batch and show them as the review checkpoint so the user can swap or redo any slot before spending on video.
 3. **Final generation:** Replace every `{{slot_id}}` with its `@material:{id}` token. No placeholder may remain. Keep source dialogue only when wanted, with spoken lines verbatim in the target language. On revisions, keep approved slot materials and change only what changed.
 
 ## What Changes and What Stays

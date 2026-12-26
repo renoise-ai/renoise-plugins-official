@@ -5,6 +5,7 @@ Use `seedance-2.6-byteplus` or `seedance-2.6-flash` only when the user explicitl
 | Task | Prefer | Prompt direction |
 |---|---|---|
 | Digital human: presenter, talking portrait or lip-synced song | `happywan` (default) | With `first_frame`, direct the performance. “镜头固定。她抬眼，轻声说‘明天见’，停半拍再笑。” For recorded speech, pair `reference_image` + `reference_audio`. Framing can change. Use `wan3.0-video` only for an explicit Wan 3.0 request or continuing an approved Wan 3.0 job. |
+| Continuous take beyond HappyWan’s audio limit | `omnihuman-2.0` | One portrait and a finished vocal track. Keep the mouth visible. |
 | Exact new dialogue or critical names and numbers | Speech first, then picture | Verify words first. Tie gestures to pauses in the track. For ordinary dialogue, quote the line and use native sound. |
 | Changing a supplied video to replace the person or restage a performance | `happywan` (default), source as `reference_video` | Assign the portrait to identity and the clip to movement. Specify whose clothes and gestures to keep. Timing may drift. |
 | General video, products, local edits or mixed references | `seedance-2.5-byteplus` or `seedance-2.5-flash` for smaller, faster jobs | Link motion and camera. “镜头跟着向右滑动的瓶子平移。瓶子停稳，焦点落在标签上。” Use a clip for movement or edit it to keep timing. Scripted cuts can merge. |

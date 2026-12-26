@@ -13,5 +13,4 @@
 - **PixVerse V7** (`pixverse-v7`) when named. Animate an opening with `first_frame` or combine a subject, movement and audio in Fusion.
 - **Muse Video 2** (`muse-video-2`) when named. For edits start with “Edit”, match the positive source duration and check frame rate and dimensions.
 - **MiniMax H3.** Use `hailuo-h3-fast` for faster drafts. Choose H3 Max when its live image/video/audio reference roles fit. H3 Max Turbo supports text and first/last-frame modes, not generic references. A source video needs `reference_video`; `first_frame` alone is not equivalent.
-- **OmniHuman 2.0 — the audio drives the performance.** `omnihuman-2.0` animates one portrait to a finished vocal track. Direct gestures and expression. Fits requests that name OmniHuman; HappyWan is the default for digital humans.
 - **Mouth repair.** Check the final mix and correct track offsets first. Isolate the affected shot and one visible speaker. New audio replaces the mix. Check syllables, face and joins before using it.
