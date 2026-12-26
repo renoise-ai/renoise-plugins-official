@@ -228,7 +228,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routingEntry, /For Seedance, stay on 2\.5 unless the user explicitly requests 2\.6/);
   const videoRouting = readFileSync('skills/model-routing/references/video.md', 'utf8');
   assert.match(videoRouting, /`seedance-2\.6-byteplus` or `seedance-2\.6-flash` only when the user explicitly requests/);
-  assert.match(routing, /OmniHuman 2\.0 — the audio drives the performance/);
+  assert.match(videoRouting, /beyond HappyWan’s audio limit.*`omnihuman-2\.0`.*portrait/);
   // Dubbing takes only the target language; cloning is limited to authorized voices
   assert.match(routing, /only the target language code as the prompt/);
   assert.match(routing, /keeps the original lip movement[^\n]*repair affected shots with `eleven-lipsync-v1`/);
@@ -252,7 +252,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /\| Changing one thing in a finished image[^|]*\| `nano-banana-3`/);
   assert.match(routing, /thinkingLevel[^\n]*high/);
   assert.match(routing, /swapped into another person's place or placed in a new scene or template, use `nano-banana-3`/);
-  assert.match(routing, /Fits requests that name OmniHuman; HappyWan is the default for digital humans/);
+  assert.match(routing, /Dense multilingual.*`qwen-image-3\.0`/);
   // Suno returns two takes per task; source tracks must be the user's own
   assert.match(routing, /two different songs \(output 0 and output 1\)/);
   assert.match(routing, /never a released commercial song/);
@@ -437,7 +437,7 @@ test('renoise stays a thin router of platform boundaries without film-school sca
   // The Renoise agent's menu leaves renoise out, so what every multi-shot piece needs lives with model-routing
   const routing = readFileSync('skills/model-routing/SKILL.md', 'utf8');
   assert.match(routing, /`renoise-character-turnaround`/);
-  assert.match(routing, /never crop panels from a sheet as video first frames/i);
+  assert.match(routing, /cropped first frame.*full detail and clean edges/i);
   assert.doesNotMatch(entry, /NEGATIVE line|wait for (?:explicit )?(?:approval|confirmation)/i);
 });
 
