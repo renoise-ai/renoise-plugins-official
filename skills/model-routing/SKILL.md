@@ -12,7 +12,7 @@ metadata:
 
 # Renoise Model Routing
 
-Live model capabilities are authoritative. Use the relevant guide to choose by intent. Check `list_models` for the selected model's roles, combinations and limits.
+Live model capabilities are authoritative. Check roles and limits in `list_models`. Submit the live ID and show only the site's display name.
 
 ## Modality References
 

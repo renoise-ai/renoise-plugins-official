@@ -266,7 +266,7 @@ test('model routing keeps only useful specialists without replacing capabilities
   assert.match(routing, /H3 Max[\s\S]*live image\/video\/audio reference roles/);
   assert.match(routing, /source video needs `reference_video`; `first_frame` alone is not equivalent/);
   assert.match(routing, /H3 Max Turbo supports text and first\/last-frame modes, not generic references/);
-  assert.match(routing, /Live model capabilities are authoritative/);
+  assert.match(routingEntry, /Live model capabilities are authoritative.*Submit the live ID and show only the site's display name/);
   // model-routing only picks and prompts generation models; the generate-or-build decision lives in the renoise skill
   assert.doesNotMatch(routing, /Generate or Build/);
   assert.match(routing, /## References, Quality, and Edits/);
