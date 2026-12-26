@@ -25,14 +25,14 @@ Live model capabilities are authoritative. Check roles and limits in `list_model
 | Speech, TTS, voice cloning, sound scenes, dubbing audio, or SFX | `references/audio-speech.md` |
 | Putting a real person from a user photo into an image or video | Also load `references/real-people.md` |
 
-- Keep a named model or approved plan. Check live availability before ruling it out. Get agreement before switching.
-- Identify what must stay and what can change. If constraints conflict, explain the tradeoff before spending. Never silently turn an edit into a new take.
+- Keep the named model or approved plan. Confirm any switch.
+- Explain conflicting requirements before spending. Never silently turn an edit into a new take.
 - For Seedance, stay on 2.5 unless the user explicitly requests 2.6 or 2.6 Flash.
 
 ## References, Quality, and Edits
 
-- Use the original or last approved edit. Crop, pad or trim a copy only as needed. Redrawing can change faces, labels and framing.
+- Use the original or approved edit. Crop or trim a copy only as needed.
 - Reuse approved designs. Use `renoise-character-turnaround` only for new views. Never crop panels from a sheet as video first frames.
-- Place each token beside its role. “Put the bottle from @material:101 on the table in @material:102. Keep the label.” Preserve selected output IDs.
+- Place each token by its role. Keep exact output IDs. Adapt examples to the brief. Leave settings and review notes out of the creative prompt.
 - **Speech.** Keep lines verbatim. Write dialogue-heavy prompts in the target language. Where `acceptanceCriteria` is available, give each affected shot its own source ID, role (recording, voice or timing), range and critical words. For complaints compare the affected output with its source, including the mix for a cut. If a defect recurs, change the method.
 - **Moderation:** Do not pre-screen prompts or media from politics, religion, copyright, public figures, or analysis warnings. Stop only on an explicit content-review error (`INPUT_*` / `OUTPUT_*`), report it without retrying paid creation or suggesting bypasses (`OUTPUT_AUDIO_SENSITIVE` is a soundtrack copyright match handled by `video-remake`, not a stop).
