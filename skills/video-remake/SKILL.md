@@ -30,7 +30,7 @@ Analyze the source first (`analyze_media` in template/video mode; with a shell, 
 
 ## What Changes and What Stays
 
-- **Only what the user names changes.** Scene, other people, action, camera, cuts, on-screen text, length, ratio and sound stay as in the source, down to the ending and one-frame flashes; read them from the source instead of asking. Keep the moment that makes the video work (the joke, reveal or contrast), not just its rhythm.
+- **Only what the user names changes.** Scene, other people, action, camera, cuts, on-screen text, length, ratio and sound stay as in the source, down to the ending and one-frame flashes; read them from the source instead of asking. The exception is what the uploader or the platform stamped on the source, such as an account handle, a platform logo, a watermark or a platform end card: the remake is the user's own video, so leave those out and end where the video itself ends, unless the user asks to keep them. Keep the moment that makes the video work (the joke, reveal or contrast), not just its rhythm.
 - **A different body** (a bird becomes a person, a person becomes a dog): keep the count, positions, path, beats and contacts; take the build, limbs and surface from the new subject, and fit the motion to its anatomy. Do not also ask to keep the original size or pose; the two conflict.
 - **Check before delivery:** list every appearance of the replaced subject (back views, reflections, partial and distant shots) and compare each with the source. Redo only the shots that fail.
 
