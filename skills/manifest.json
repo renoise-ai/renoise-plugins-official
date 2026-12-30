@@ -106,9 +106,9 @@
       ]
     },
     {
-      "id": "canvas",
+      "id": "annotation-board",
       "runtime": "local-mcp-app",
-      "entry": "skills/canvas/SKILL.md",
+      "entry": "skills/annotation-board/SKILL.md",
       "requires": [
         "filesystem",
         "mcp-apps"

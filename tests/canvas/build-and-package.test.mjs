@@ -31,7 +31,7 @@ test("npm package contains runtime dist, MCP config, skill, and notices without 
     "features/canvas/dist/server.mjs",
     "features/canvas/dist/widget.html",
     "features/canvas/dist/build-manifest.json",
-    "skills/canvas/SKILL.md",
+    "skills/annotation-board/SKILL.md",
     "THIRD_PARTY_NOTICES.md",
   ]) assert.ok(paths.has(required), `package must contain ${required}`);
   assert.equal(paths.has("features/canvas/server/main.ts"), false);

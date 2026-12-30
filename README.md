@@ -12,7 +12,7 @@ AI video production skills by Renoise — creative direction, generation, analys
 | `video-remake` | Portable reference-video recreation with controlled character, product, brand, prop, or scene replacement |
 | `renoise-cli` | Native CLI for your own terminal, scripts, and CI, and the rn kit for local editing and checks (not a generation path in conversations) |
 | **Setup / Account** (`renoise-setup`) | Connect the Renoise tools (browser sign-in), optional CLI install/update, and readiness checks |
-| **Renoise Annotation Board** (`canvas`) | Local image/frame annotation board for snapshots and structured revision handoff |
+| **Renoise Annotation Board** (`annotation-board`) | Local image/frame annotation board for snapshots and structured revision handoff |
 
 ## Installation
 

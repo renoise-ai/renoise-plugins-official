@@ -1,6 +1,6 @@
 ---
-name: canvas
-description: Open and use the Renoise annotation board for explicit image or video-frame annotation and structured visual requests. Use only when the user explicitly asks to open the annotation board, accepts an offer to annotate, or submits an existing Renoise revisionIntentId.
+name: annotation-board
+description: Mark up an image or video frame on the Renoise annotation board (标注板) and submit structured revision requests. Use only when the user asks to annotate or open the annotation board, accepts an offer to annotate, or submits an existing Renoise revisionIntentId. Never for opening a canvas or project (打开画布 / 打开项目).
 ---
 
 # Renoise annotation board
@@ -9,6 +9,7 @@ Use the annotation board as an optional visual-intent surface, not as a node gra
 
 ## Decide whether to open
 
+- This board is not the Renoise canvas. A request to open a canvas or a project (打开画布 / 打开项目) is not a request for this board; never open it for that.
 - Do not call `render_renoise_whiteboard_widget` merely because visual annotation could help. Proceed directly through Renoise when the request is already clear.
 - If visual ambiguity is material, offer the board in plain text and wait for acceptance (explicit requests like "打开标注板" or "我想圈出要改的位置" count as acceptance).
 - Reuse the existing `canvasSessionId` within a task. To bring the board back into view, call `render_renoise_whiteboard_widget` with that `canvasSessionId` (remounts UI and requests fullscreen). Never tell the user to click an earlier tool result, and never use a read/prepare tool as a launcher.
