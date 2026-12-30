@@ -60,7 +60,7 @@ test('skill manifest separates portable creative methods from local execution', 
 
   const byId = new Map(manifest.skills.map((skill) => [skill.id, skill]));
   assert.deepEqual([...byId.keys()].sort(), [
-    'canvas',
+    'annotation-board',
     'model-routing',
     'renoise',
     'renoise-cli',
@@ -75,8 +75,8 @@ test('skill manifest separates portable creative methods from local execution', 
   for (const id of ['renoise-cli', 'renoise-setup']) {
     assert.equal(byId.get(id).runtime, 'local-cli');
   }
-  assert.equal(byId.get('canvas').runtime, 'local-mcp-app');
-  assert.ok(byId.get('canvas').requires.includes('mcp-apps'));
+  assert.equal(byId.get('annotation-board').runtime, 'local-mcp-app');
+  assert.ok(byId.get('annotation-board').requires.includes('mcp-apps'));
   assert.ok(byId.get('renoise').requires.includes('tasks.create'));
   assert.ok(byId.get('renoise').optional.includes('media.analyze'));
   assert.ok(byId.get('video-fission').requires.includes('media.analyze'));
@@ -173,31 +173,31 @@ test('conversations use the Renoise MCP tools; renoise-cli is for terminals, scr
 });
 
 test('annotation-board source-video edits keep the Seedance edit contract on the MCP tools', () => {
-  const canvas = [
-    readFileSync('skills/canvas/SKILL.md', 'utf8'),
-    readFileSync('skills/canvas/references/video-frame-review.md', 'utf8'),
+  const board = [
+    readFileSync('skills/annotation-board/SKILL.md', 'utf8'),
+    readFileSync('skills/annotation-board/references/video-frame-review.md', 'utf8'),
   ].join('\n');
-  assert.match(canvas, /`duration: -1`, `ratio: "adaptive"`/);
-  assert.match(canvas, /passing that exact task in `estimate_cost` `tasks`/);
-  assert.doesNotMatch(canvas, /`edit: true`|hasVideoReference/);
-  assert.match(canvas, /\[Edit the video as instructed above\]/);
-  assert.match(canvas, /source-video edit trigger paired with `duration: -1`/i);
-  assert.match(canvas, /`scope: "mask"`/);
-  assert.doesNotMatch(canvas, /renoise (?:task|upload)|--prompt-file|--materials/);
-  assert.match(canvas, /do not append it to forward\/backward extension or ordinary reference generation prompts/i);
-  assert.match(canvas, /Seedance 2\.5-only time adapter/i);
-  assert.match(canvas, /floor\(sourceTimeMs \/ 1000\)/);
-  assert.match(canvas, /Do not apply this normalization to any other image or video model/i);
+  assert.match(board, /`duration: -1`, `ratio: "adaptive"`/);
+  assert.match(board, /passing that exact task in `estimate_cost` `tasks`/);
+  assert.doesNotMatch(board, /`edit: true`|hasVideoReference/);
+  assert.match(board, /\[Edit the video as instructed above\]/);
+  assert.match(board, /source-video edit trigger paired with `duration: -1`/i);
+  assert.match(board, /`scope: "mask"`/);
+  assert.doesNotMatch(board, /renoise (?:task|upload)|--prompt-file|--materials/);
+  assert.match(board, /do not append it to forward\/backward extension or ordinary reference generation prompts/i);
+  assert.match(board, /Seedance 2\.5-only time adapter/i);
+  assert.match(board, /floor\(sourceTimeMs \/ 1000\)/);
+  assert.match(board, /Do not apply this normalization to any other image or video model/i);
 });
 
 test('annotation-board paid generation requires post-preview approval bound to the exact prompt and arguments', () => {
-  const canvas = readFileSync('skills/canvas/SKILL.md', 'utf8');
+  const board = readFileSync('skills/annotation-board/SKILL.md', 'utf8');
   
-  assert.match(canvas, /Pressing \*\*Send annotation\*\* approves only the structured annotation intent/i);
-  assert.match(canvas, /Do not call `create_tasks` in the same turn that first presents the proposal/i);
-  assert.match(canvas, /Any prompt, model, parameter, material, or price change invalidates the approval/i);
-  assert.match(canvas, /follow the Renoise tools' approval rule for paid work/i);
-  assert.match(canvas, /直接生成/);
+  assert.match(board, /Pressing \*\*Send annotation\*\* approves only the structured annotation intent/i);
+  assert.match(board, /Do not call `create_tasks` in the same turn that first presents the proposal/i);
+  assert.match(board, /Any prompt, model, parameter, material, or price change invalidates the approval/i);
+  assert.match(board, /follow the Renoise tools' approval rule for paid work/i);
+  assert.match(board, /直接生成/);
 });
 
 test('model routing keeps only useful specialists without replacing capabilities', () => {
